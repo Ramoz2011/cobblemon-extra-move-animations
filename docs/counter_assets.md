@@ -33,11 +33,24 @@ The animation never decides anything itself. It only reads what the battle repor
 
 | Battle result | Query | What plays |
 |---|---|---|
-| Hit | `q.hurt` (the move caused a DamageInstruction) | Full sequence, the force crosses to the target, impact, target hit reaction + orange flash |
-| Miss | `!q.hurt && q.missed` | Full sequence, the force veers past the target and fades; no impact |
+| Hit | `q.target.width > 0 && q.hurt && !q.missed` (the move has a target, caused a DamageInstruction and no miss) | Full sequence, the force crosses to the target, impact, target hit reaction + orange flash |
+| Miss | `q.target.width > 0 && q.missed` | Full sequence, the force veers past the target and fades; no impact |
 | Failed (not hit physically this turn, so Showdown's `-fail`), or immune (a Ghost target) | neither | `actor_fail`: the guard goes up, holds, and drops. No glow, no strike, and the battle moves on sooner |
 
-These queries exist in both 1.7.3 and 1.8.x. The damage amount is never read, so the effect looks
+Cobblemon 1.7.3 credits a move with everything up to the next move, and at priority -5 Counter nearly
+always moves last, so the turn's end-of-turn damage (sandstorm, poison, burn, Leech Seed) is credited to
+it too. Two guards keep that damage from changing the version that plays:
+
+- A miss then reads as hurt as well, hence the `!q.missed` on the hit.
+- A **failed** Counter ("used Counter!", no "on X") has no target, and Cobblemon defines `q.target`
+  only when the move's target has an entity, so `q.target.width` reads 0. Without that check, a failed
+  Counter followed by sandstorm damage played the user's half of the hit: glow, absorb ring and strike,
+  with nothing reaching the target (seen in-game 2026-12-13). Don't swap the check for
+  `q.hurt(q.target.uuid)`: with no target that passes 0 where a uuid string is expected, the query
+  throws, and nothing plays at all (also seen in-game).
+
+These queries exist in both 1.7.3 and 1.8.x, and 1.8.4 adds `q.target` under the same condition
+(checked in its `MoveInstruction` bytecode). The damage amount is never read, so the effect looks
 the same for any Counter. Known limit: a Counter that breaks a **Substitute** produces no
 DamageInstruction, so it shows the fail version.
 
@@ -89,6 +102,13 @@ on side and 3/4 cameras. Fail case: "But it failed!" against Splash (twice). Mis
 its hit flash moved to `ModelOverlay`: afterimages, flash and the "Hit 3 times!" faint all still
 work. Cobblemon 1.8.2 runtime check (compileOnly 1.7.3 / runtimeOnly 1.8.2): Hitmonchan hit, tint
 and all stages OK, no hook errors.
+
+Re-tested 2026-12-13 (Cobblemon 1.7.3) after the target guard: a Lv51 Tyranitar (Sand Stream) against
+a wild Lv70 Pidgeot that knows only Fly. On its charge turns Pidgeot is in the air, so Counter fails
+and the sandstorm then hurts Pidgeot. That fail now plays `actor_fail`, frame for frame the same as
+a clean fail. On its strike turns Counter hits and the full sequence plays as before. Pixel counts
+over the user (orange glow / mean motion): fail with sandstorm 0 / 11.9, clean fail 0 / 11.9, hits
+about 2700 / 26.
 
 ## Tuning
 

@@ -25,7 +25,7 @@
         },
         {
           "type": "entity_molang",
-          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true",
+          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false",
           "expressions": [
             "q.play_animation(q.bedrock_stateful('muddywater', 'target', 'endures_primary_animations'))"
           ]

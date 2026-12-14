@@ -707,17 +707,25 @@ def play(anim):
 
 
 # What the battle reported decides which version plays; nothing here works anything out for itself.
-HIT = "q.hurt == true"
-MISS = "q.hurt == false && q.missed == true"
-CONNECTS = f"({HIT} || q.missed == true)"          # the strike is thrown (it lands or it misses)
-FAILED = "q.hurt == false && q.missed == false"     # no physical hit to return, or a target it can't touch
+# - Cobblemon 1.7.3 credits a move with everything up to the next move, ability or activate line, and at
+#   priority -5 Counter nearly always moves last, so the turn's end-of-turn damage (sandstorm, poison,
+#   burn, Leech Seed...) is credited to it as well. A miss is a miss, whatever hurt it later.
+# - A failed Counter ("But it failed!") has no target, yet that end-of-turn damage still makes q.hurt
+#   true, so every version but the fail one also needs a target. Without one q.target.width reads 0.
+#   Never pass q.target.uuid to q.hurt or q.missed here: with no target it reads 0, not a uuid string, and
+#   the call throws, which cancels the whole effect (seen in-game).
+TARGETED = "q.target.width > 0"
+HIT = f"({TARGETED} && q.hurt == true && q.missed == false)"
+MISS = f"({TARGETED} && q.missed == true)"
+CONNECTS = f"({TARGETED} && (q.hurt == true || q.missed == true))"   # the strike is thrown (it lands or it misses)
+FAILED = f"!{CONNECTS}"   # no physical hit to return, or a target it can't touch
 USER = "q.entity.is_user == true"
-TARGET_HIT = "q.entity.is_user == false && q.hurt(q.entity.uuid) == true"
+TARGET_HIT = "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false"
 if os.environ.get('COUNTER_FORCE_MISS') == '1':
     # debug build for checking the miss version in-game (a real miss needs an evasion boost): every
     # landed Counter plays as a miss. Never ship this.
     HIT = "q.hurt == 2"
-    MISS = "q.hurt == true || q.missed == true"
+    MISS = CONNECTS
     TARGET_HIT = "q.entity.is_user == 2"
 
 

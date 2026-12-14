@@ -1301,11 +1301,14 @@ def play(anim):
 
 
 # What the battle reported decides which version plays; nothing here works anything out for itself.
-HIT = "q.hurt == true"                    # it drained something: the orb flies back and the user heals
+# Cobblemon 1.7.3 credits a move with everything up to the next move, ability or activate line, so when
+# Bitter Blade is the last move of a turn and misses, end-of-turn damage (sandstorm, poison, burn,
+# Leech Seed...) makes q.hurt true as well as q.missed. A miss is a miss, whatever hurt it later.
+HIT = "(q.hurt == true && q.missed == false)"   # it drained something: the orb flies back and the user heals
 MISSED = "q.missed == true"
 USER = "q.entity.is_user == true"
 CERULEDGE = "q.entity.species.identifier == 'cobblemon:ceruledge'"
-TARGET_HIT = "q.entity.is_user == false && q.hurt(q.entity.uuid) == true"
+TARGET_HIT = "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false"
 if os.environ.get('BB_FORCE_MISS') == '1':
     # debug build for checking the miss version in-game (a real miss needs an evasion boost): every
     # Bitter Blade plays as a miss. Never ship this.

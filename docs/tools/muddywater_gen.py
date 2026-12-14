@@ -753,7 +753,10 @@ def play(anim):
 # What the battle reported decides what plays; nothing here works anything out for itself.
 USER = "q.entity.is_user == true"
 FOE = "q.entity.is_user == false"
-FOE_HIT = f"{FOE} && q.hurt(q.entity.uuid) == true"
+# Cobblemon 1.7.3 credits a move with everything up to the next move, ability or activate line, so when
+# Muddy Water is the last move of a turn and misses a foe, that foe's end-of-turn damage (sandstorm,
+# poison, burn, Leech Seed...) makes q.hurt true as well as q.missed. A miss is a miss, whatever hurt it later.
+FOE_HIT = f"{FOE} && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false"
 FOE_MISSED = f"{FOE} && q.missed(q.entity.uuid) == true"
 # the battle lowered this target's accuracy (Java hook; reads 0 if it isn't there, so nothing shows)
 FOE_MURKED = f"{FOE} && q.entity.move_stat_change('accuracy') < 0"

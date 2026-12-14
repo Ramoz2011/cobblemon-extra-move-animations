@@ -25,7 +25,7 @@
         },
         {
           "type": "entity_molang",
-          "condition": "q.hurt == true",
+          "condition": "(q.hurt == true && q.missed == false)",
           "entityCondition": "q.entity.is_user == true",
           "expressions": [
             "q.play_animation(q.bedrock_stateful('bitterblade', 'heal', 'endures_primary_animations'))"
@@ -33,7 +33,7 @@
         },
         {
           "type": "entity_molang",
-          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true",
+          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false",
           "expressions": [
             "q.play_animation(q.bedrock_stateful('bitterblade', 'target', 'endures_primary_animations'))"
           ]
@@ -116,7 +116,7 @@
         },
         {
           "type": "entity_particles",
-          "condition": "q.hurt == true",
+          "condition": "(q.hurt == true && q.missed == false)",
           "effect": "cobblemon:bitterblade_orbsparks",
           "locators": [
             "root"
@@ -127,7 +127,7 @@
         },
         {
           "type": "entity_particles",
-          "condition": "q.hurt == true",
+          "condition": "(q.hurt == true && q.missed == false)",
           "effect": "cobblemon:bitterblade_orbhalo",
           "locators": [
             "root"
@@ -138,7 +138,7 @@
         },
         {
           "type": "entity_particles",
-          "condition": "q.hurt == true",
+          "condition": "(q.hurt == true && q.missed == false)",
           "effect": "cobblemon:bitterblade_orbcore",
           "locators": [
             "root"
@@ -149,7 +149,7 @@
         },
         {
           "type": "entity_particles",
-          "condition": "q.hurt == true",
+          "condition": "(q.hurt == true && q.missed == false)",
           "effect": "cobblemon:bitterblade_orbtrail",
           "locators": [
             "root"
@@ -160,7 +160,7 @@
         },
         {
           "type": "molang",
-          "expressions": "q.hurt == true ? q.user.model_tint(0.42, 1.0, 0.62, 0.55, 0.45, 1.85, 0.06, 0.3, 0.3) : 0"
+          "expressions": "(q.hurt == true && q.missed == false) ? q.user.model_tint(0.42, 1.0, 0.62, 0.55, 0.45, 1.85, 0.06, 0.3, 0.3) : 0"
         }
       ]
     },
@@ -176,7 +176,7 @@
     },
     {
       "type": "pause",
-      "pause": "q.hurt == true ? 0.98 : 0.45"
+      "pause": "(q.hurt == true && q.missed == false) ? 0.98 : 0.45"
     }
   ]
 }

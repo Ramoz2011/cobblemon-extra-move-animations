@@ -1,0 +1,83 @@
+{
+  "timeline": [
+    {
+      "type": "add_holds",
+      "holds": [
+        "effects"
+      ]
+    },
+    {
+      "type": "parallel",
+      "keyframes": [
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": [
+            "q.play_animation(q.bedrock_stateful('stoneedge', 'actor', 'endures_primary_animations'))"
+          ]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false",
+          "expressions": [
+            "q.play_animation(q.bedrock_stateful('stoneedge', 'field', 'endures_primary_animations'))"
+          ]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false",
+          "expressions": [
+            "q.play_animation(q.bedrock_stateful('stoneedge', 'target', 'endures_primary_animations'))"
+          ]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false && q.missed(q.entity.uuid) == true",
+          "expressions": [
+            "q.play_animation(q.bedrock_stateful('stoneedge', 'dodge', 'endures_primary_animations'))"
+          ]
+        },
+        {
+          "type": "entity_particles",
+          "entityCondition": "q.entity.is_user == true",
+          "effect": "cobblemon:stoneedge_fissure",
+          "locators": [
+            "root"
+          ],
+          "targetLocators": [
+            "root"
+          ]
+        },
+        {
+          "type": "entity_particles",
+          "entityCondition": "q.entity.is_user == true",
+          "effect": "cobblemon:stoneedge_fissuregrit",
+          "locators": [
+            "root"
+          ],
+          "targetLocators": [
+            "root"
+          ]
+        },
+        {
+          "type": "molang",
+          "expressions": "q.user.spike_effect('stoneedge', q.target, q.hurt(q.target.uuid) == true && q.missed(q.target.uuid) == false)"
+        }
+      ]
+    },
+    {
+      "type": "pause",
+      "pause": 1.05
+    },
+    {
+      "type": "remove_holds",
+      "holds": [
+        "effects"
+      ]
+    },
+    {
+      "type": "pause",
+      "pause": 1.2
+    }
+  ]
+}

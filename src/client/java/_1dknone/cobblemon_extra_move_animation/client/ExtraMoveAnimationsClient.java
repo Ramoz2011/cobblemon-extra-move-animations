@@ -2,9 +2,12 @@ package _1dknone.cobblemon_extra_move_animation.client;
 
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpPayload;
 import _1dknone.cobblemon_extra_move_animation.client.beatup.BeatUpClient;
+import _1dknone.cobblemon_extra_move_animation.client.shake.CameraShake;
+import _1dknone.cobblemon_extra_move_animation.client.spike.SpikeClient;
 import _1dknone.cobblemon_extra_move_animation.client.tint.ModelTintClient;
 import _1dknone.cobblemon_extra_move_animation.client.toggle.MoveTogglesClient;
 import _1dknone.cobblemon_extra_move_animation.client.wave.WaveClient;
+import _1dknone.cobblemon_extra_move_animation.spike.SpikePayload;
 import _1dknone.cobblemon_extra_move_animation.tint.ModelTintPayload;
 import _1dknone.cobblemon_extra_move_animation.toggle.MoveChoicesPayload;
 import _1dknone.cobblemon_extra_move_animation.wave.WavePayload;
@@ -35,6 +38,8 @@ public final class ExtraMoveAnimationsClient {
             MoveTogglesClient.receive(choices);
         } else if (payload instanceof WavePayload wave) {
             WaveClient.start(client, wave);
+        } else if (payload instanceof SpikePayload spikes) {
+            SpikeClient.start(client, spikes);
         }
     }
 
@@ -43,6 +48,8 @@ public final class ExtraMoveAnimationsClient {
         BeatUpClient.tick(client);
         ModelTintClient.tick(client);
         WaveClient.tick(client);
+        SpikeClient.tick(client);
+        CameraShake.tick(client);
     }
 
     /** Run once the world's entities are drawn, in the same frame. */
@@ -50,6 +57,7 @@ public final class ExtraMoveAnimationsClient {
         BeatUpClient.render(poseStack, consumers, camera, tickDelta);
         ModelTintClient.render(poseStack, consumers, camera, tickDelta);
         WaveClient.render(poseStack, consumers, camera, tickDelta);
+        SpikeClient.render(poseStack, consumers, camera, tickDelta);
     }
 
     /** Run when the player leaves a world or server. */
@@ -58,6 +66,8 @@ public final class ExtraMoveAnimationsClient {
         ModelTintClient.clear();
         MoveTogglesClient.clear();
         WaveClient.clear();
+        SpikeClient.clear();
+        CameraShake.clear();
     }
 
     /** Run after any screen sets itself up. */
@@ -65,8 +75,19 @@ public final class ExtraMoveAnimationsClient {
         MoveTogglesClient.screenInitialized(client, screen, width, buttons);
     }
 
-    /** Loads the client resources the mod reads itself (the wave styles), for the loader to add to resource reloads. */
+    /**
+     * Yaw and pitch (degrees) to add to the camera this frame, or null when nothing shakes it. Each loader
+     * calls this where it sets up the camera.
+     */
+    public static float[] cameraShake(float partialTick) {
+        return CameraShake.angles(partialTick);
+    }
+
+    /** Loads the client resources the mod reads itself (the wave and spike styles), for the loader to add to resource reloads. */
     public static ResourceManagerReloadListener resourceListener() {
-        return WaveClient::loadStyles;
+        return manager -> {
+            WaveClient.loadStyles(manager);
+            SpikeClient.loadStyles(manager);
+        };
     }
 }

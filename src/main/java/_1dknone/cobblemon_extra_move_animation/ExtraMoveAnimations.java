@@ -7,6 +7,8 @@ import _1dknone.cobblemon_extra_move_animation.battle.MoveStatChange;
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpAfterimages;
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpPayload;
 import _1dknone.cobblemon_extra_move_animation.platform.Platform;
+import _1dknone.cobblemon_extra_move_animation.spike.SpikeEffect;
+import _1dknone.cobblemon_extra_move_animation.spike.SpikePayload;
 import _1dknone.cobblemon_extra_move_animation.tint.ModelTint;
 import _1dknone.cobblemon_extra_move_animation.tint.ModelTintPayload;
 import _1dknone.cobblemon_extra_move_animation.toggle.MoveChoicesPayload;
@@ -34,7 +36,8 @@ public final class ExtraMoveAnimations {
             new Payload<>(BeatUpPayload.ID, BeatUpPayload.CODEC),
             new Payload<>(ModelTintPayload.ID, ModelTintPayload.CODEC),
             new Payload<>(MoveChoicesPayload.ID, MoveChoicesPayload.CODEC),
-            new Payload<>(WavePayload.ID, WavePayload.CODEC)
+            new Payload<>(WavePayload.ID, WavePayload.CODEC),
+            new Payload<>(SpikePayload.ID, SpikePayload.CODEC)
     );
 
     private ExtraMoveAnimations() {
@@ -49,6 +52,7 @@ public final class ExtraMoveAnimations {
         MoveHeal.register();
         MissedTargets.register();
         WaveEffect.register();
+        SpikeEffect.register();
     }
 
     /** For the loader to add to every server data reload. */

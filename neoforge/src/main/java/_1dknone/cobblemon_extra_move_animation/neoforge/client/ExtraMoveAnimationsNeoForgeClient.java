@@ -12,6 +12,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
@@ -31,6 +32,7 @@ public final class ExtraMoveAnimationsNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(ExtraMoveAnimationsNeoForgeClient::renderStage);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> ExtraMoveAnimationsClient.disconnected());
         NeoForge.EVENT_BUS.addListener(ExtraMoveAnimationsNeoForgeClient::screenInitialized);
+        NeoForge.EVENT_BUS.addListener(ExtraMoveAnimationsNeoForgeClient::cameraAngles);
     }
 
     /** One of the mod's payloads arrived; NeoForge runs payload handlers on the client thread. */
@@ -45,6 +47,15 @@ public final class ExtraMoveAnimationsNeoForgeClient {
         // The same buffers the world's entities were drawn into; the rest of the frame draws what we add
         ExtraMoveAnimationsClient.renderAfterEntities(event.getPoseStack(), Minecraft.getInstance().renderBuffers().bufferSource(),
                 event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+    }
+
+    /** The mod's camera shakes (Stone Edge's impact); Fabric does the same with a mixin on the camera. */
+    private static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        float[] shake = ExtraMoveAnimationsClient.cameraShake((float) event.getPartialTick());
+        if (shake != null) {
+            event.setYaw(event.getYaw() + shake[0]);
+            event.setPitch(event.getPitch() + shake[1]);
+        }
     }
 
     private static void screenInitialized(ScreenEvent.Init.Post event) {

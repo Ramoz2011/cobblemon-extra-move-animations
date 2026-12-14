@@ -1,0 +1,142 @@
+{
+  "stones": [
+    {
+      "block": "minecraft:stone",
+      "weight": 3.0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "block": "minecraft:andesite",
+      "weight": 2.0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "block": "minecraft:tuff",
+      "weight": 2.0,
+      "tint": "#FFFFFF"
+    },
+    {
+      "block": "minecraft:deepslate",
+      "weight": 1.5,
+      "tint": "#FFFFFF"
+    },
+    {
+      "block": "minecraft:stone",
+      "weight": 1.4,
+      "tint": "#CDB89B"
+    }
+  ],
+  "texel_blocks": 1.0,
+  "lighting_up_bias": 0.4,
+  "foot_shade": 0.6,
+  "foot_height": 0.45,
+  "time": {
+    "gather": 0.15,
+    "gather_peak": 0.42,
+    "release": 0.55,
+    "erupt": 0.8,
+    "erupt_step": 0.035,
+    "erupt_rise": 0.09,
+    "impact": 1.1,
+    "thrust_step": 0.025,
+    "thrust_rise": 0.08,
+    "crumble": 1.62,
+    "crumble_step": 0.03,
+    "crumble_time": 0.26,
+    "end": 2.8
+  },
+  "pebbles": {
+    "count": 7,
+    "size_min": 0.07,
+    "size_max": 0.13,
+    "gap_min": 0.2,
+    "gap_max": 0.8,
+    "hover_min": 0.15,
+    "hover_max": 0.45
+  },
+  "ring": {
+    "count": 8,
+    "gap": 0.45,
+    "spread": 0.45,
+    "thickness": 0.21,
+    "lean": 12,
+    "front_cut": 0.55,
+    "height": {
+      "scale": 0.75,
+      "add": 0.45,
+      "min": 0.7,
+      "max": 2.6
+    },
+    "vary_min": 0.6,
+    "vary_max": 1.25
+  },
+  "strike": {
+    "count": 4,
+    "gap": 0.45,
+    "gap_width": 0.4,
+    "spread": 0.5,
+    "thickness": 0.2,
+    "min_radius": 0.18,
+    "max_radius": 0.55,
+    "aim_height": 0.62,
+    "tip_inset": 0.6,
+    "miss_short": 0.4,
+    "spur": 0.45,
+    "max_elevation": 62,
+    "min_elevation": 42,
+    "clear_angle": 60,
+    "max_length": 4.5,
+    "burst_margin": 0.35,
+    "burst_margin_width": 0.3,
+    "burst_spacing": 1.0,
+    "flash_pull": 0.6
+  },
+  "chunks": {
+    "impact": 8,
+    "tip_chips": 2,
+    "per_block": 3,
+    "max_per_spike": 6,
+    "gravity": 20,
+    "restitution": 0.32,
+    "rest": 0.35
+  },
+  "debris": {
+    "erupt": 2,
+    "erupt_big": 4,
+    "crumble": 3,
+    "impact": 8,
+    "ground": 3,
+    "ground_big": 5
+  },
+  "scar": {
+    "patch": 1.8,
+    "shade": 0.38,
+    "alpha": 0.85,
+    "cracks": 2,
+    "crack_length": 0.55,
+    "crack_width": 0.11
+  },
+  "shake": {
+    "amplitude": 1.1,
+    "duration": 0.45,
+    "frequency": 15,
+    "rumble_amplitude": 0.25,
+    "rumble_duration": 0.3,
+    "full_range": 10,
+    "max_range": 32
+  },
+  "particles": {
+    "erupt": "cobblemon:stoneedge_erupt",
+    "erupt_big": "cobblemon:stoneedge_eruptbig",
+    "crumble": "cobblemon:stoneedge_crumble",
+    "pebble": "cobblemon:stoneedge_pebble",
+    "strike": [
+      "cobblemon:stoneedge_chips",
+      "cobblemon:stoneedge_impactdust"
+    ],
+    "strike_flash": [
+      "cobblemon:stoneedge_impact",
+      "cobblemon:stoneedge_impactlines"
+    ]
+  }
+}

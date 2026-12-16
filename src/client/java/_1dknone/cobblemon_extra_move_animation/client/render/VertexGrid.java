@@ -1,20 +1,23 @@
-package _1dknone.cobblemon_extra_move_animation.client.wave;
+package _1dknone.cobblemon_extra_move_animation.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
+import java.util.Arrays;
+
 /**
- * A sheet of water as a grid of vertices (columns x rows) in world space, with a colour, an opacity and a
- * texture coordinate at each. It is drawn as one quad per grid cell, both sides visible; the normals for
- * the lighting come from the grid's own shape, turned towards a hint direction so a surface seen from
- * above is lit as one.
+ * A sheet as a grid of vertices (columns x rows) in world space, with a colour, an opacity and a texture
+ * coordinate at each: Muddy Water's wave, the rings, ribbons and sphere of Dark Pulse. It is drawn as one
+ * quad per grid cell, both sides visible, either lit by the world ({@link #draw}) or glowing by itself
+ * ({@link #drawGlowing}).
  */
-final class WaveGrid {
-    final int cols;
-    final int rows;
+public final class VertexGrid {
+    public final int cols;
+    public final int rows;
     private final double[] x;
     private final double[] y;
     private final double[] z;
@@ -28,7 +31,7 @@ final class WaveGrid {
     private final float[] ny;
     private final float[] nz;
 
-    WaveGrid(int cols, int rows) {
+    public VertexGrid(int cols, int rows) {
         this.cols = cols;
         this.rows = rows;
         int n = cols * rows;
@@ -46,7 +49,7 @@ final class WaveGrid {
         nz = new float[n];
     }
 
-    void put(int col, int row, double px, double py, double pz, float[] colour, double alpha, double tu, double tv) {
+    public void put(int col, int row, double px, double py, double pz, float[] colour, double alpha, double tu, double tv) {
         int i = row * cols + col;
         x[i] = px;
         y[i] = py;
@@ -60,14 +63,31 @@ final class WaveGrid {
     }
 
     /**
-     * Draws the grid. {@code hintX/Y/Z} is the side a normal should face (up for the wave and the pool);
-     * with {@code radial} set it is instead the horizontal direction away from that point (the crown).
+     * Draws the grid lit by the world. The normals for the lighting come from the grid's own shape:
+     * {@code hintX/Y/Z} is the side a normal should face (up for the wave and the pool); with
+     * {@code radial} set it is instead the horizontal direction away from that point (the crown).
      * {@code upBias} tips every normal towards the sky, which softens Minecraft's entity shading: steep
      * water would otherwise come out half as bright as flat water.
      */
-    void draw(VertexConsumer buffer, PoseStack.Pose entry, Vec3 camera, int light,
+    public void draw(VertexConsumer buffer, PoseStack.Pose entry, Vec3 camera, int light,
               double hintX, double hintY, double hintZ, boolean radial, double upBias) {
         normals(hintX, hintY, hintZ, radial, upBias);
+        cells(buffer, entry, camera, light);
+    }
+
+    /**
+     * Draws the grid at full brightness whatever the light around it. Every normal points straight up, which
+     * Minecraft's entity shader leaves unshaded, so a colour comes out the same on every side.
+     */
+    public void drawGlowing(VertexConsumer buffer, PoseStack.Pose entry, Vec3 camera) {
+        Arrays.fill(nx, 0F);
+        Arrays.fill(ny, 1F);
+        Arrays.fill(nz, 0F);
+        cells(buffer, entry, camera, LightTexture.FULL_BRIGHT);
+    }
+
+    /** One quad per cell; a cell that is clear at all four corners is left out. */
+    private void cells(VertexConsumer buffer, PoseStack.Pose entry, Vec3 camera, int light) {
         Matrix4f pose = entry.pose();
         for (int row = 0; row < rows - 1; row++) {
             for (int col = 0; col < cols - 1; col++) {

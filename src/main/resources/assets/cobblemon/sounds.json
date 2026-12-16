@@ -968,5 +968,278 @@
         "pitch": 0.75
       }
     ]
+  },
+  "move.darkpulse.gather": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/illusion_illager/prepare_blind",
+        "volume": 1.0,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "move.darkpulse.charge": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "volume": 0.75,
+        "pitch": 1.33
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "volume": 0.75,
+        "pitch": 1.33
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge3",
+        "volume": 0.75,
+        "pitch": 1.33
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge4",
+        "volume": 0.75,
+        "pitch": 1.33
+      }
+    ]
+  },
+  "move.darkpulse.pulse1": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "volume": 1.0,
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "volume": 1.0,
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "volume": 1.0,
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_4",
+        "volume": 1.0,
+        "pitch": 0.9
+      }
+    ]
+  },
+  "move.darkpulse.pulse2": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_4",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "move.darkpulse.pulse3": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/heartbeat_1",
+        "volume": 1.0,
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_2",
+        "volume": 1.0,
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_3",
+        "volume": 1.0,
+        "pitch": 1.12
+      },
+      {
+        "name": "minecraft:mob/warden/heartbeat_4",
+        "volume": 1.0,
+        "pitch": 1.12
+      }
+    ]
+  },
+  "move.darkpulse.launch": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/shoot",
+        "volume": 0.9,
+        "pitch": 0.62
+      }
+    ]
+  },
+  "move.darkpulse.whoosh": {
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_air1",
+        "volume": 0.7,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/mace/smash_air2",
+        "volume": 0.7,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/mace/smash_air3",
+        "volume": 0.7,
+        "pitch": 0.65
+      }
+    ]
+  },
+  "move.darkpulse.impact": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_boom1",
+        "volume": 0.7,
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "volume": 0.7,
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom3",
+        "volume": 0.7,
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom4",
+        "volume": 0.7,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "move.darkpulse.boom": {
+    "sounds": [
+      {
+        "name": "minecraft:random/explode1",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/explode2",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/explode3",
+        "volume": 0.5,
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/explode4",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "move.darkpulse.guard": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_1",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_2",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_3",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_4",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_5",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_6",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_7",
+        "volume": 0.6,
+        "pitch": 1.15
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_dark_8",
+        "volume": 0.6,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "move.darkpulse.miss": {
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_air1",
+        "volume": 0.5,
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:item/mace/smash_air2",
+        "volume": 0.5,
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:item/mace/smash_air3",
+        "volume": 0.5,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "move.darkpulse.fade": {
+    "sounds": [
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed1",
+        "volume": 0.8,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed2",
+        "volume": 0.8,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed3",
+        "volume": 0.8,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed4",
+        "volume": 0.8,
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed5",
+        "volume": 0.8,
+        "pitch": 0.65
+      }
+    ]
   }
 }

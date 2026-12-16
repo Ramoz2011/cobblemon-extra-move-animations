@@ -103,7 +103,7 @@ arrows and the "accuracy fell" message come after the timeline, on top of the ha
   - `wave/WavePayload.java`, `wave/WaveEffect.java`;
   - all registered in `Cobblemon_extra_move_animation.java`.
 - Java, client, under `src/client/java/_1dknone/cobblemon_extra_move_animation/client/wave/`:
-  - `WaveClient.java`, `WaveStyle.java`, `WaveSequence.java`, `WaveGrid.java`;
+  - `WaveClient.java`, `WaveStyle.java`, `WaveSequence.java` (and the shared `client/render/VertexGrid.java`);
   - registered in `Cobblemon_extra_move_animationClient.java`.
 
 The move appears in the "This mod / Cobblemon" settings screen by itself.

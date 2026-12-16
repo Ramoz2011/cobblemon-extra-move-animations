@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.client.wave;
 
+import _1dknone.cobblemon_extra_move_animation.client.render.VertexGrid;
 import _1dknone.cobblemon_extra_move_animation.wave.WavePayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -73,9 +74,9 @@ final class WaveSequence {
     private double halfWidth;
     private double targetGround;
 
-    private final WaveGrid wave = new WaveGrid(COLS + 1, ROWS);
-    private final WaveGrid crown = new WaveGrid(RING + 1, CROWN_ROWS + 1);
-    private final WaveGrid pool = new WaveGrid(RING + 1, POOL_RINGS + 1);
+    private final VertexGrid wave = new VertexGrid(COLS + 1, ROWS);
+    private final VertexGrid crown = new VertexGrid(RING + 1, CROWN_ROWS + 1);
+    private final VertexGrid pool = new VertexGrid(RING + 1, POOL_RINGS + 1);
     // the wave's cross-section through its middle, from the user's end to the toe of its face
     private final double[] profileA = new double[ROWS];   // forward of the crest (blocks)
     private final double[] profileB = new double[ROWS];   // height (blocks)

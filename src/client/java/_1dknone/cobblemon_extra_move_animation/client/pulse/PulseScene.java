@@ -1,7 +1,8 @@
 package _1dknone.cobblemon_extra_move_animation.client.pulse;
 
+import _1dknone.cobblemon_extra_move_animation.battle.MoveOutcome;
 import _1dknone.cobblemon_extra_move_animation.client.pulse.PulseShapes.Strip;
-import _1dknone.cobblemon_extra_move_animation.pulse.PulseOutcome;
+import _1dknone.cobblemon_extra_move_animation.client.render.Body;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -155,7 +156,7 @@ final class PulseScene {
         size += 0.17 * jolt(t);
         // squeezed as it is drawn back, and a missed one comes apart past the target
         size *= 1 - 0.12 * bump((t - style.windup) / (style.launch - style.windup + 0.04));
-        if (stage.outcome == PulseOutcome.MISSED) {
+        if (stage.outcome == MoveOutcome.MISSED) {
             double past = (flown(t) - stage.arrival) / Math.max(0.05, 1 - stage.arrival);
             size *= 1 - Math.pow(clamp(past), 1.6);
         }
@@ -218,7 +219,7 @@ final class PulseScene {
 
     // ----------------------------------------------------------------- 1. gathering
     private void gathering(double t) {
-        PulseStage.Body user = stage.user;
+        Body user = stage.user;
         double body = user.width() * 0.5;
         // a pool of shadow spreads under the user while it gathers its power, and drains once it is thrown
         double pool = smooth((t - style.gather) / 0.5) * (1 - smooth((t - style.launch) / 0.35));
@@ -255,7 +256,7 @@ final class PulseScene {
         if (lit <= 0) {
             return;
         }
-        PulseStage.Body user = stage.user;
+        Body user = stage.user;
         double power = smooth((t - style.gather) / (style.full - style.gather));
         double strength = lit * (0.4 + 0.6 * power);
         Vec3 eye = shapes.camera();
@@ -307,7 +308,7 @@ final class PulseScene {
 
     /** The way a strand goes: round and up the body from the ground, closing in, then across into the sphere. */
     private Vec3 strandPath(double k, double turn, double vary) {
-        PulseStage.Body user = stage.user;
+        Body user = stage.user;
         double out = user.width() * 0.5 + style.strandGap * (0.7 + 0.6 * vary);
         double angle = turn + TURN * style.strandTurns * Math.pow(k, 1.1);
         double radius = out * (1.15 - 0.4 * k);
@@ -491,7 +492,7 @@ final class PulseScene {
     // ----------------------------------------------------------------- 4. the burst
     private void burst(double t) {
         double since = t - style.impact;
-        if (since <= 0 || stage.outcome == PulseOutcome.MISSED) {
+        if (since <= 0 || stage.outcome == MoveOutcome.MISSED) {
             return;
         }
         Vec3 at = stage.burst;
@@ -625,7 +626,7 @@ final class PulseScene {
     // ----------------------------------------------------------------- 5. fading
     /** The last strands: they curl up off the target like smoke and go out one after another. */
     private void fading(double t) {
-        if (stage.outcome == PulseOutcome.MISSED) {
+        if (stage.outcome == MoveOutcome.MISSED) {
             return;
         }
         double blast = stage.blast;

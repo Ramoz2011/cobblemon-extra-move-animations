@@ -1,6 +1,7 @@
 package _1dknone.cobblemon_extra_move_animation.client.beatup;
 
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpPayload;
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import com.cobblemon.mod.common.api.pokemon.PokemonSpecies;
 import com.cobblemon.mod.common.client.net.effect.SpawnSnowstormParticleHandler;
 import com.cobblemon.mod.common.client.render.models.blockbench.FloatingState;
@@ -81,6 +82,7 @@ final class Afterimage {
     private final RenderContext context = new RenderContext();
 
     private boolean summoned;
+    private boolean sounded;
     private boolean moving;
     private boolean attacked;
     private boolean dissolved;
@@ -122,33 +124,40 @@ final class Afterimage {
         return moving.getFly().getCanFly() ? PoseType.FLY : PoseType.SWIM;
     }
 
-    /** Once per client tick: the summoning mist, the trail and the dissolve, plus the rush sound. */
-    void tick(Minecraft client, ClientLevel world, BeatUpSequence.Stage stage, float seconds) {
-        float u = seconds - appear;
-        if (u < 0 || u > GONE) {
-            return;
-        }
-        Placement here = place(stage, u);
-        if (!summoned) {
+    /**
+     * Once per client tick: the summoning mist, the trail and the dissolve, plus the rush sound. A particle
+     * effect shows {@link MoveClock#SNOWSTORM} after it is set off, so the mist and the dissolve go off that much
+     * early, where the afterimage will be by then. The trail goes where it is now, and so shows behind it.
+     */
+    void tick(Minecraft client, ClientLevel world, BeatUpSequence.Stage stage, MoveClock clock) {
+        if (!summoned && clock.reached(appear - MoveClock.SNOWSTORM)) {
             summoned = true;
-            Vec3 feet = new Vec3(here.x, here.y, here.z);
+            Placement start = place(stage, 0);
+            Vec3 feet = new Vec3(start.x, start.y, start.z);
             spawn(client, SUMMON, feet);
             spawn(client, SUMMON_RING, feet);
-            world.playLocalSound(here.x, here.y, here.z, DASH_SOUND, SoundSource.NEUTRAL, 0.8F, 0.95F + 0.07F * index, false);
         }
+        if (!sounded && clock.reached(appear)) {
+            sounded = true;
+            Placement start = place(stage, 0);
+            world.playLocalSound(start.x, start.y, start.z, DASH_SOUND, SoundSource.NEUTRAL, 0.8F, 0.95F + 0.07F * index, false);
+        }
+        float u = (float) clock.now() - appear;
         if (u >= MATERIALIZE && u <= CONTACT) {
+            Placement here = place(stage, u);
             spawn(client, TRAIL, new Vec3(here.x, here.y + height * 0.45, here.z));
             if (height > 1.6F) {
                 spawn(client, TRAIL, new Vec3(here.x, here.y + height * 0.8, here.z));
             }
         }
-        if (!dissolved && u >= FADE) {
+        if (!dissolved && clock.reached(appear + FADE - MoveClock.SNOWSTORM)) {
             dissolved = true;
-            Vec3 middle = new Vec3(here.x, here.y + height * 0.5, here.z);
+            Placement there = place(stage, FADE);
+            Vec3 middle = new Vec3(there.x, there.y + height * 0.5, there.z);
             spawn(client, DISSOLVE, middle);
             spawn(client, DISSOLVE_SPARKS, middle);
             if (height > 1.6F) {
-                spawn(client, DISSOLVE, new Vec3(here.x, here.y + height * 0.85, here.z));
+                spawn(client, DISSOLVE, new Vec3(there.x, there.y + height * 0.85, there.z));
             }
         }
     }

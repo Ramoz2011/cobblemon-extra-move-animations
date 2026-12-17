@@ -1,0 +1,82 @@
+package _1dknone.cobblemon_extra_move_animation.slash;
+
+import _1dknone.cobblemon_extra_move_animation.battle.MoveOutcome;
+import _1dknone.cobblemon_extra_move_animation.molang.PokemonEntityFunctions;
+import _1dknone.cobblemon_extra_move_animation.platform.Platform;
+import com.bedrockk.molang.runtime.MoParams;
+import com.bedrockk.molang.runtime.value.DoubleValue;
+import com.bedrockk.molang.runtime.value.MoValue;
+import com.cobblemon.mod.common.api.molang.ObjectValue;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+
+/**
+ * Server half of the slashes: a move's action effect calls
+ * {@code q.user.slash_effect('xscissor', q.target, q.hurt(q.target.uuid) == true, q.missed(q.target.uuid) == true)}
+ * in the same tick as its animations, and every nearby client draws that slash style's blades across the target
+ * (see {@code SlashClient}).
+ *
+ * <p>The first argument names the style ({@code cobblemon_extra_move_animation:<name>} when it has no
+ * namespace), the second is the Pokemon it cuts at. The last two are the battle's own answers: whether the
+ * move hurt that Pokemon and whether it missed (see {@link MoveOutcome#of}).
+ * If this hook is missing the call returns 0 and the move plays its JSON effects without the blades.
+ */
+public final class SlashEffect {
+    public static final String FUNCTION = "slash_effect";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("cobblemon_extra_move_animation");
+    /** Same reach as Cobblemon's own entity_particles and entity_molang keyframes. */
+    private static final double RANGE = 200;
+    private static boolean warned;
+
+    private SlashEffect() {
+    }
+
+    public static void register() {
+        try {
+            PokemonEntityFunctions.add(FUNCTION, SlashEffect::run);
+        } catch (Throwable t) {
+            LOGGER.warn("Couldn't hook into Cobblemon's MoLang functions; moves will play without their slashes", t);
+        }
+    }
+
+    private static Object run(PokemonEntity user, MoParams params) {
+        // Never let an exception escape: a throwing keyframe would cut the rest of the move's timeline short
+        try {
+            List<MoValue> args = params.getParams();
+            if (!(user.level() instanceof ServerLevel world) || args.isEmpty()) {
+                return DoubleValue.ZERO;
+            }
+            String name = params.getString(0).trim();
+            ResourceLocation style = name.contains(":") ? ResourceLocation.tryParse(name) : ResourceLocation.tryBuild("cobblemon_extra_move_animation", name);
+            if (style == null) {
+                return DoubleValue.ZERO;
+            }
+            Entity target = args.size() > 1 && args.get(1) instanceof ObjectValue<?> object
+                    && object.getObj() instanceof Entity entity && entity != user ? entity : null;
+            boolean hurt = args.size() <= 2 || params.getDouble(2) != 0;
+            boolean missed = args.size() > 3 && params.getDouble(3) != 0;
+            SlashPayload payload = new SlashPayload(style, user.getId(), target == null ? -1 : target.getId(),
+                    MoveOutcome.of(hurt, missed), user.getRandom().nextInt());
+            for (ServerPlayer player : world.players()) {
+                if (player.distanceToSqr(user) <= RANGE * RANGE && Platform.get().canSend(player, SlashPayload.ID)) {
+                    Platform.get().send(player, payload);
+                }
+            }
+            return DoubleValue.ONE;
+        } catch (Throwable t) {
+            if (!warned) {
+                warned = true;
+                LOGGER.warn("A slash effect failed; the move plays without it", t);
+            }
+            return DoubleValue.ZERO;
+        }
+    }
+}

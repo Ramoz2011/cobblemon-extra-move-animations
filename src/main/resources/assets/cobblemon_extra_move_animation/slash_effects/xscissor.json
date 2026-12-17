@@ -1,0 +1,95 @@
+{
+  "texture": "cobblemon_extra_move_animation:textures/effect/x_scissor.png",
+  "time": {
+    "ready": 0.04,
+    "dash": 0.32,
+    "arrive": 0.42,
+    "cuts": [0.42, 0.55],
+    "cut": 0.1,
+    "impact": 0.8,
+    "break": 1.12,
+    "end": 1.9
+  },
+  "user": {
+    "motes": 26,
+    "aura": 0.4,
+    "glints": [0.19, 0.24],
+    "lines": 7,
+    "stop": 0.5
+  },
+  "cross": {
+    "reach": {
+      "scale": 0.62,
+      "add": 0.75,
+      "min": 1.2,
+      "max": 3.6
+    },
+    "angle": 46,
+    "lower": 0.8,
+    "lowest": 0.6,
+    "height": 0.55,
+    "bow": 0.05,
+    "bulge": 0.1,
+    "turn": 30,
+    "gap": {
+      "scale": 0.36,
+      "add": 0.15,
+      "min": 0.25,
+      "max": 1.2
+    },
+    "behind": {
+      "scale": 0.25,
+      "add": 0.1,
+      "min": 0.15,
+      "max": 0.8
+    }
+  },
+  "blade": {
+    "width": {
+      "scale": 0.07,
+      "add": 0.02,
+      "min": 0.1,
+      "max": 0.26
+    },
+    "thin": 0.36,
+    "swell": 1.7,
+    "trail": 0.34,
+    "trail_time": 0.26,
+    "echoes": 2,
+    "echo_gap": 0.1,
+    "needles": 5,
+    "halo": 0.6
+  },
+  "burst": {
+    "strokes": 4,
+    "sparks": 12,
+    "flash": 1.25,
+    "flash_time": 0.16
+  },
+  "pieces": {
+    "count": 17,
+    "time": 0.42,
+    "drift": 0.28
+  },
+  "blocked": {
+    "size": 0.85,
+    "gap": 0.2
+  },
+  "miss": {
+    "side": 0.3
+  },
+  "shake": {
+    "amplitude": 1.1,
+    "duration": 0.32,
+    "frequency": 17,
+    "full_range": 10,
+    "max_range": 32
+  },
+  "particles": {
+    "cross": ["cobblemon:xscissor_cross", "cobblemon:xscissor_crossmotes"],
+    "burst": ["cobblemon:xscissor_burst", "cobblemon:xscissor_burstmotes", "cobblemon:xscissor_splinters"],
+    "break": ["cobblemon:xscissor_dust"],
+    "break_points": 6,
+    "blocked": ["cobblemon:xscissor_blocked"]
+  }
+}

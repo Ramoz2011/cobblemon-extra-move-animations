@@ -88,6 +88,13 @@ Stream.
   - It is full strength within 10 blocks of the target and gone at 32 blocks.
   - It is scaled by Minecraft's own Damage Tilt accessibility slider, so turning that off turns this off.
   - Fabric applies it with a mixin on `Camera.setup`, NeoForge with `ViewportEvent.ComputeCameraAngles`.
+- **Timing** (`client/clock/MoveClock`, shared by every Java effect of the mod): the rocks keep the same clock as
+  Cobblemon's animations, which start at the fraction of a tick the last frame showed. Each piece is set off early
+  by the time it takes to show, so all of them land on their moment, on the nearest tick:
+  - Snowstorm effects (bursts, dust) show 0.1 s after Java spawns them, so they go 0.1 s early;
+  - Minecraft's own particles (grit) show 0.05 s after, so they go 0.05 s early;
+  - rocks and chunks are drawn by Java and show at once;
+  - the rumble and the impact shake start between ticks, exactly on their moments (`MoveClock.until`).
 - **Spike style** `assets/cobblemon_extra_move_animation/spike_effects/stoneedge.json` holds every number
   the Java side uses. The generator writes it from the same timing constants as the action effect.
 - If the Java hook is missing, its MoLang call returns 0: the move keeps its particles and animations,
@@ -176,6 +183,11 @@ and Pikachu (small).
 
 **NeoForge 21.1.248** (production jar, MDG harness): one miss and one hit (207 → 192). The camera
 shake works through `ViewportEvent`. No warnings from the mod.
+
+**Timing** (2026-12-17, Fabric singleplayer, Tyranitar against Blastoise): before this, the rocks ran up to a tick
+ahead of the animations and the shake came up to 0.1 s early.
+- A probe logged the rocks' clock against the user's animation on every frame: no difference on any of 72 frames.
+- In a 60 fps recording the rumble starts at 0.80 s and the strike shake 0.30 s later, with the first strike flash.
 
 **Found and fixed during testing:**
 - black facets: the colour overflow described in the rendering notes;

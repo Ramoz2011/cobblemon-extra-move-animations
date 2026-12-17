@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.client.wave;
 
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import _1dknone.cobblemon_extra_move_animation.client.render.VertexGrid;
 import _1dknone.cobblemon_extra_move_animation.wave.WavePayload;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * One wave, from the moment its packet arrived. Time runs on client ticks plus the frame's partial tick,
- * the same clock as the move's animations, so the crash lands on the frame the targets react.
+ * One wave, from the moment its packet arrived. Time runs on a {@link MoveClock}, the same clock as the
+ * move's animations, so the crash lands on the frame the targets react.
  *
  * <p>Three sheets of water, rebuilt every frame from where the Pokemon stand:
  * <ol>
@@ -53,7 +54,7 @@ final class WaveSequence {
     private final WaveStyle style;
     private final int userId;
     private final List<Integer> targetIds;
-    private int ticks;
+    private final MoveClock clock = new MoveClock();
 
     // where everyone stands; kept when an entity unloads mid-move so the wave doesn't snap away
     private Vec3 user;
@@ -99,15 +100,15 @@ final class WaveSequence {
         if (client.level != world) {
             return false;
         }
-        ticks++;
-        return ticks / 20F <= style.drainEnd + 0.1F;
+        clock.tick();
+        return clock.now() <= style.drainEnd + 0.1F;
     }
 
     void render(PoseStack matrices, MultiBufferSource consumers, Vec3 camera, float tickDelta) {
         if (!stage(tickDelta)) {
             return;
         }
-        double t = (ticks + tickDelta) / 20.0;
+        double t = clock.seconds(tickDelta);
         boolean anyCrown = buildCrown(t);
         boolean anyPool = buildPool(t);
         boolean anyWave = buildWave(t);

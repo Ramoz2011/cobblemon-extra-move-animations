@@ -26,18 +26,24 @@ public final class CameraShake {
     private CameraShake() {
     }
 
-    private record Shake(long start, float amplitude, float duration, float frequency, float phase) {
+    private record Shake(double start, float amplitude, float duration, float frequency, float phase) {
+    }
+
+    /** Starts a shake now: the client tick that is running counts as its first. */
+    public static void start(float amplitude, float duration, float frequency, Vec3 source, float fullRange, float maxRange, float phase) {
+        start(-0.05, amplitude, duration, frequency, source, fullRange, maxRange, phase);
     }
 
     /**
-     * Starts a shake now.
+     * Starts a shake on an exact moment, for a hit that falls between two ticks.
      *
+     * @param delay     seconds from the end of the client tick that is running until it starts
      * @param amplitude degrees at its strongest, for a camera within {@code fullRange} blocks of {@code source}
      * @param duration  seconds until it has died away
      * @param frequency roughly how many times a second the view swings
      * @param maxRange  no shake for a camera this far from {@code source}
      */
-    public static void start(float amplitude, float duration, float frequency, Vec3 source, float fullRange, float maxRange, float phase) {
+    public static void start(double delay, float amplitude, float duration, float frequency, Vec3 source, float fullRange, float maxRange, float phase) {
         Minecraft client = Minecraft.getInstance();
         Camera camera = client.gameRenderer.getMainCamera();
         double distance = camera.isInitialized() ? camera.getPosition().distanceTo(source) : 0;
@@ -46,7 +52,7 @@ public final class CameraShake {
         if (strength < 0.01F || duration <= 0) {
             return;
         }
-        SHAKES.add(new Shake(ticks, strength, duration, frequency, phase));
+        SHAKES.add(new Shake(ticks + 1 + delay * 20, strength, duration, frequency, phase));
     }
 
     /** Runs at the end of every client tick. */
@@ -68,7 +74,7 @@ public final class CameraShake {
         }
         float yaw = 0, pitch = 0;
         for (Shake shake : SHAKES) {
-            float t = (ticks - shake.start + partialTick) / 20F;
+            float t = (float) (ticks - shake.start + partialTick) / 20F;
             if (t < 0 || t > shake.duration) {
                 continue;
             }

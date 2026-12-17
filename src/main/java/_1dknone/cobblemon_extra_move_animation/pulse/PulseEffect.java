@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.pulse;
 
+import _1dknone.cobblemon_extra_move_animation.battle.MoveOutcome;
 import _1dknone.cobblemon_extra_move_animation.molang.PokemonEntityFunctions;
 import _1dknone.cobblemon_extra_move_animation.platform.Platform;
 import com.bedrockk.molang.runtime.MoParams;
@@ -24,9 +25,7 @@ import java.util.List;
  *
  * <p>The first argument names the style ({@code cobblemon_extra_move_animation:<name>} when it has no
  * namespace), the second is the Pokemon it is aimed at. The last two are the battle's own answers: whether the
- * move hurt that Pokemon and whether it missed. A miss wins, because Cobblemon 1.7.3 also counts the target's
- * end-of-turn damage (a sandstorm's, say) towards the turn's last move, so a missed last move can read as hurt
- * too. Neither hurt nor missed means something stopped it, such as Protect.
+ * move hurt that Pokemon and whether it missed (see {@link MoveOutcome#of}).
  * If this hook is missing the call returns 0 and the move plays its JSON effects without the sphere.
  */
 public final class PulseEffect {
@@ -64,7 +63,7 @@ public final class PulseEffect {
                     && object.getObj() instanceof Entity entity && entity != user ? entity : null;
             boolean hurt = args.size() <= 2 || params.getDouble(2) != 0;
             boolean missed = args.size() > 3 && params.getDouble(3) != 0;
-            PulseOutcome outcome = missed ? PulseOutcome.MISSED : hurt ? PulseOutcome.HIT : PulseOutcome.BLOCKED;
+            MoveOutcome outcome = MoveOutcome.of(hurt, missed);
             PulsePayload payload = new PulsePayload(style, user.getId(), target == null ? -1 : target.getId(), outcome,
                     user.getRandom().nextInt());
             for (ServerPlayer player : world.players()) {

@@ -1,7 +1,9 @@
 package _1dknone.cobblemon_extra_move_animation.client.pulse;
 
+import _1dknone.cobblemon_extra_move_animation.battle.MoveOutcome;
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
+import _1dknone.cobblemon_extra_move_animation.client.render.Body;
 import _1dknone.cobblemon_extra_move_animation.client.shake.CameraShake;
-import _1dknone.cobblemon_extra_move_animation.pulse.PulseOutcome;
 import _1dknone.cobblemon_extra_move_animation.pulse.PulsePayload;
 import com.cobblemon.mod.common.client.net.effect.SpawnSnowstormParticleHandler;
 import com.cobblemon.mod.common.net.messages.client.effect.SpawnSnowstormParticlePacket;
@@ -14,33 +16,31 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.List;
 
 /**
- * One pulse in the world, from the moment its packet arrived. Time runs on client ticks plus the frame's
- * partial tick, the same clock as the move's animations, so the sphere reaches the target on the frame it
- * reacts. {@link PulseScene} says what it looks like; this finds out where everyone stands, hands the scene
- * its buffers, and sets off what happens along the way: the particles and the camera shake.
+ * One pulse in the world, from the moment its packet arrived. Time runs on a {@link MoveClock}, the same clock
+ * as the move's animations, so the sphere reaches the target on the frame it reacts. {@link PulseScene} says
+ * what it looks like; this finds out where everyone stands, hands the scene its buffers, and sets off what
+ * happens along the way: the particles and the camera shake.
  */
 final class PulseSequence {
-    private static final double SECONDS_PER_TICK = 0.05;
-    /** How far below a Pokemon the ground is looked for (fliers hover above it). */
-    private static final double MAX_DROP = 6;
+    private static final double SECONDS_PER_TICK = MoveClock.SECONDS_PER_TICK;
+    /** A particle effect set off now shows this much later, so it is set off that much early, for where the sphere will be. */
+    private static final double PARTICLE_LEAD = MoveClock.SNOWSTORM;
     /** Emitters set off round one burst at most. */
     private static final int MAX_SCATTER = 12;
 
     private final ClientLevel world;
     private final PulseStyle style;
-    private final PulseOutcome outcome;
+    private final MoveOutcome outcome;
     private final int userId;
     private final int targetId;
     private final PulseScene scene;
+    private final MoveClock clock = new MoveClock();
     private final RandomSource effects = RandomSource.create();
     private final float shakePhase;
     private PulseStage stage;
@@ -49,7 +49,7 @@ final class PulseSequence {
     private boolean launched;
     private boolean burst;
     private boolean parted;
-    private int ticks;
+    private boolean shaken;
 
     PulseSequence(ClientLevel world, PulseStyle style, PulsePayload payload) {
         this.world = world;
@@ -66,39 +66,43 @@ final class PulseSequence {
         if (client.level != world) {
             return false;
         }
-        ticks++;
-        double t = ticks * SECONDS_PER_TICK;
+        clock.tick();
+        double t = clock.now();
         if (!stage(1)) {
             return t <= style.end;
         }
-        // a particle spawned now first shows on the next tick, so it goes where the sphere will be by then
-        double next = t + SECONDS_PER_TICK;
-        double size = scene.sphereSize(next);
-        if (next < style.launch && size > 0.2) {
-            spawn(client, style.particleSphere, scene.sphereAt(next).add(anyWay().scale(stage.radius * size)));
+        // when a particle set off now shows, and so where the sphere is by then
+        double shown = t + PARTICLE_LEAD;
+        double size = scene.sphereSize(shown);
+        if (shown < style.launch && size > 0.2) {
+            spawn(client, style.particleSphere, scene.sphereAt(shown).add(anyWay().scale(stage.radius * size)));
         }
-        if (!launched && next >= style.launch) {
+        if (!launched && clock.reached(style.launch - PARTICLE_LEAD)) {
             launched = true;
             spawn(client, style.particleLaunch, stage.hold);
         }
-        if (next > style.launch && next < scene.landed()) {
-            Vec3 at = scene.sphereAt(next), last = scene.sphereAt(Math.max(style.launch, t));
+        if (shown > style.launch && shown < scene.landed()) {
+            Vec3 at = scene.sphereAt(shown), last = scene.sphereAt(Math.max(style.launch, shown - SECONDS_PER_TICK));
             spawn(client, style.particleTrail, at.add(anyWay().scale(stage.radius * 0.6)));
             spawn(client, style.particleTrail, at.add(last).scale(0.5).add(anyWay().scale(stage.radius * 0.6)));
         }
-        if (outcome == PulseOutcome.MISSED) {
-            if (!parted && next >= scene.landed() - 0.06) {
+        if (outcome == MoveOutcome.MISSED) {
+            if (!parted && clock.reached(scene.landed() - 0.06 - PARTICLE_LEAD)) {
                 parted = true;
-                spawn(client, style.particleMiss, scene.sphereAt(next));
+                spawn(client, style.particleMiss, scene.sphereAt(shown));
             }
-        } else if (!burst && next >= style.impact) {
+            return t <= style.end;
+        }
+        if (!burst && clock.reached(style.impact - PARTICLE_LEAD)) {
             burst = true;
             spawn(client, style.particleBurst, stage.burst);
             scatter(client);
-            if (outcome == PulseOutcome.HIT) {
-                CameraShake.start(style.shakeAmplitude, style.shakeDuration, style.shakeFrequency, stage.burst,
-                        style.shakeFullRange, style.shakeMaxRange, shakePhase);
-            }
+        }
+        double shake = clock.until(style.impact);
+        if (outcome == MoveOutcome.HIT && !shaken && shake >= 0) {
+            shaken = true;
+            CameraShake.start(shake, style.shakeAmplitude, style.shakeDuration, style.shakeFrequency, stage.burst,
+                    style.shakeFullRange, style.shakeMaxRange, shakePhase);
         }
         return t <= style.end;
     }
@@ -107,7 +111,7 @@ final class PulseSequence {
         if (!stage(tickDelta)) {
             return;
         }
-        double t = (ticks + tickDelta) * SECONDS_PER_TICK;
+        double t = clock.seconds(tickDelta);
         PoseStack.Pose pose = matrices.last();
         if (scene.sphereSize(t) > 0) {
             scene.shapes().begin(consumers.getBuffer(RenderType.entityCutoutNoCull(style.texture)), pose, camera);
@@ -124,7 +128,7 @@ final class PulseSequence {
      * (and to where they stood, should one of them be gone by then). False while the user isn't there at all.
      */
     private boolean stage(float tickDelta) {
-        if (stage != null && ticks * SECONDS_PER_TICK >= style.launch) {
+        if (stage != null && clock.now() >= style.launch) {
             return true;
         }
         Entity user = world.getEntity(userId);
@@ -132,8 +136,8 @@ final class PulseSequence {
             return stage != null;
         }
         Entity target = targetId < 0 ? null : world.getEntity(targetId);
-        PulseStage.Body from = body(user, tickDelta);
-        PulseStage.Body to = target != null ? body(target, tickDelta) : stage == null ? null : stage.target;
+        Body from = Body.of(world, user, tickDelta);
+        Body to = target != null ? Body.of(world, target, tickDelta) : stage == null ? null : stage.target;
         if (stage != null && stage.user.equals(from) && (to == null ? stage.target == null : to.equals(stage.target))) {
             return true;
         }
@@ -150,25 +154,6 @@ final class PulseSequence {
     /** The ground round a point: the map already made if it still fits, or else a new one, because making one isn't free. */
     private GroundMap around(GroundMap map, double x, double ground, double z, double reach, boolean near) {
         return map != null && map.fits(x, ground, z, reach, near) ? map : new GroundMap(x, ground, z, reach, near);
-    }
-
-    private PulseStage.Body body(Entity entity, float tickDelta) {
-        Vec3 feet = entity.getPosition(tickDelta);
-        double height = Math.max(0.3, entity.getBbHeight());
-        return new PulseStage.Body(feet, Math.max(0.2, entity.getBbWidth()), height, ground(feet, height));
-    }
-
-    /** The ground (or water surface) under a Pokemon, which may be hovering. */
-    private double ground(Vec3 feet, double height) {
-        BlockHitResult hit = look(feet.x, feet.y + Math.min(0.5, height * 0.5), feet.z, MAX_DROP + 0.5);
-        return hit == null ? feet.y : hit.getLocation().y;
-    }
-
-    /** The first surface straight down from a point, or null if there is none or the point is inside a block. */
-    private BlockHitResult look(double x, double fromY, double z, double depth) {
-        BlockHitResult hit = world.clip(new ClipContext(new Vec3(x, fromY, z), new Vec3(x, fromY - depth, z),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, CollisionContext.empty()));
-        return hit.getType() == HitResult.Type.MISS || hit.isInside() ? null : hit;
     }
 
     /** Sets off particles at points spread round the burst, so a big burst gets more of them, further apart. */
@@ -228,7 +213,7 @@ final class PulseSequence {
             steps = Math.min(MAX_STEPS, (int) Math.ceil(reach / SPACING));
             heights = new double[SPOKES][steps + 1];
             open = new double[SPOKES][steps + 1];
-            boolean any = near && look(x, ground + 0.3, z, 0.6) != null;
+            boolean any = near && Body.look(world, x, ground + 0.3, z, 0.6) != null;
             for (int spoke = 0; spoke < SPOKES; spoke++) {
                 double angle = 2 * Math.PI * spoke / SPOKES;
                 heights[spoke][0] = ground;
@@ -236,7 +221,7 @@ final class PulseSequence {
                 for (int step = 1; step <= steps; step++) {
                     double out = reach * step / steps;
                     double from = heights[spoke][step - 1];
-                    BlockHitResult hit = any ? look(x + Math.cos(angle) * out, ground + MAX_STEP, z + Math.sin(angle) * out, 2 * MAX_STEP) : null;
+                    BlockHitResult hit = any ? Body.look(world, x + Math.cos(angle) * out, ground + MAX_STEP, z + Math.sin(angle) * out, 2 * MAX_STEP) : null;
                     heights[spoke][step] = hit == null ? from : hit.getLocation().y;
                     open[spoke][step] = hit == null ? 0 : 1;
                 }

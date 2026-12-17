@@ -1,6 +1,7 @@
 package _1dknone.cobblemon_extra_move_animation.client.beatup;
 
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpPayload;
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,9 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * One use of Beat Up: an afterimage per strike, timed from the moment the move started. Time runs on
- * client ticks plus the frame's partial tick, like the actor and target animations it plays alongside,
- * so the strikes stay on the frames where the target flinches.
+ * One use of Beat Up: an afterimage per strike, timed from the moment the move started. Time runs on a
+ * {@link MoveClock}, like the actor and target animations it plays alongside, so the strikes stay on the
+ * frames where the target flinches.
  */
 final class BeatUpSequence {
     private final ClientLevel world;
@@ -26,8 +27,9 @@ final class BeatUpSequence {
     private final float interval;
     private final float end;
 
-    private int ticks;
-    private float lastFrame = -1;
+    private final MoveClock clock = new MoveClock();
+    /** The time of the last frame drawn, in ticks. */
+    private float lastDrawn = -1;
     // the last known positions, so an entity that unloads mid-move doesn't snap its afterimages away
     private Vec3 user;
     private Vec3 target;
@@ -57,30 +59,29 @@ final class BeatUpSequence {
         if (client.level != world) {
             return false;
         }
-        ticks++;
-        float seconds = ticks / 20F;
-        if (seconds > end) {
+        clock.tick();
+        if (clock.now() > end) {
             return false;
         }
         Stage stage = stage(1F, client.gameRenderer.getMainCamera().getPosition());
         if (stage != null) {
             for (Afterimage afterimage : afterimages) {
-                afterimage.tick(client, world, stage, seconds);
+                afterimage.tick(client, world, stage, clock);
             }
         }
         return true;
     }
 
     void render(PoseStack matrices, MultiBufferSource consumers, Vec3 camera, float tickDelta) {
-        float now = ticks + tickDelta;
+        float seconds = (float) clock.seconds(tickDelta);
         // FloatingState advances by the time since the last frame it was given
-        float frameTicks = lastFrame < 0 ? 0 : Math.max(0, now - lastFrame);
-        lastFrame = now;
+        float now = seconds / (float) MoveClock.SECONDS_PER_TICK;
+        float frameTicks = lastDrawn < 0 ? 0 : Math.max(0, now - lastDrawn);
+        lastDrawn = now;
         Stage stage = stage(tickDelta, camera);
         if (stage == null) {
             return;
         }
-        float seconds = now / 20F;
         if (landed && targetEntity != null) {
             flash.render(matrices, consumers, camera, targetEntity, tickDelta, flashStrength(seconds));
         }

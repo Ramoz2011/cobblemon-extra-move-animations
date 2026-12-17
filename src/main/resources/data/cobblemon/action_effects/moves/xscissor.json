@@ -1,0 +1,259 @@
+{
+  "timeline": [
+    {
+      "type": "add_holds",
+      "holds": ["effects"]
+    },
+    {
+      "type": "molang",
+      "expressions": "v.xs_s = (q.user.species.hitbox_width > 0 && q.user.species.hitbox_fixed == 0) ? math.clamp(q.user.width / q.user.species.hitbox_width, 0.1, 8) : math.max(q.user.species.base_scale, 0.1); v.xs_units = (q.target.width > 0) ? math.clamp((q.user.distance_to_pos(q.target.x, q.target.y, q.target.z) - 0.5 * q.target.width - 0.5 * math.max(q.user.width, q.user.height)) * 16 / v.xs_s, 0, 256) : -1"
+    },
+    {
+      "type": "parallel",
+      "keyframes": [
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'actor', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units < 4",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_0', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 4 && v.xs_units < 12",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_1', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 12 && v.xs_units < 20",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_2', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 20 && v.xs_units < 28",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_3', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 28 && v.xs_units < 36",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_4', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 36 && v.xs_units < 44",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_5', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 44 && v.xs_units < 52",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_6', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 52 && v.xs_units < 60",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_7', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 60 && v.xs_units < 68",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_8', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 68 && v.xs_units < 76",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_9', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 76 && v.xs_units < 84",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_10', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 84 && v.xs_units < 92",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_11', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 92 && v.xs_units < 100",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_12', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 100 && v.xs_units < 108",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_13', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 108 && v.xs_units < 116",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_14', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 116 && v.xs_units < 124",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_15', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 124 && v.xs_units < 132",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_16', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 132 && v.xs_units < 140",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_17', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 140 && v.xs_units < 148",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_18', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 148 && v.xs_units < 156",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_19', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 156 && v.xs_units < 164",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_20', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 164 && v.xs_units < 172",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_21', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 172 && v.xs_units < 180",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_22', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 180 && v.xs_units < 188",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_23', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 188 && v.xs_units < 196",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_24', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 196 && v.xs_units < 204",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_25', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 204 && v.xs_units < 212",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_26', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 212 && v.xs_units < 220",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_27', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 220 && v.xs_units < 228",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_28', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 228 && v.xs_units < 236",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_29', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 236 && v.xs_units < 244",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_30', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 244 && v.xs_units < 252",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_31', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "condition": "v.xs_units >= 252",
+          "entityCondition": "q.entity.is_user == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dash_32', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == true && q.missed(q.entity.uuid) == false",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'target', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false && q.hurt(q.entity.uuid) == false && q.missed(q.entity.uuid) == false",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'guard', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "entity_molang",
+          "entityCondition": "q.entity.is_user == false && q.missed(q.entity.uuid) == true",
+          "expressions": ["q.play_animation(q.bedrock_stateful('xscissor', 'dodge', 'endures_primary_animations'))"]
+        },
+        {
+          "type": "molang",
+          "expressions": "(q.target.width > 0) ? q.user.slash_effect('xscissor', q.target, q.hurt(q.target.uuid) == true, q.missed(q.target.uuid) == true) : q.user.slash_effect('xscissor', 0, 0, 1)"
+        },
+        {
+          "type": "molang",
+          "expressions": "q.user.model_tint(0.45, 1.0, 0.35, 0.4, 0, 0.04, 0.18, 0.1, 0.14)"
+        },
+        {
+          "type": "molang",
+          "expressions": "(q.target.width > 0) ? ((q.hurt(q.target.uuid) == true && !(q.missed(q.target.uuid) == true)) ? q.target.model_tint(0.62, 1.0, 0.4, 0.55, 0.5, 0.8, 0.03, 0.05, 0.24) : 0) : 0"
+        }
+      ]
+    },
+    {
+      "type": "pause",
+      "pause": 0.75
+    },
+    {
+      "type": "remove_holds",
+      "holds": ["effects"]
+    },
+    {
+      "type": "pause",
+      "pause": 0.95
+    }
+  ]
+}

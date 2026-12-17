@@ -77,8 +77,12 @@ just reads 0. So the Java calls only ask about the target when `q.target.width >
   - The pulse follows both Pokémon until the launch. From then on it keeps to the line it was thrown along.
   - The rings on the ground run over steps and slopes, and leave out what they can't follow (a cliff, a wall).
 - **Particles** are the fine grain on top. The user's animation fires `aura` and `motes`. Java spawns the rest
-  where the pulse is at that moment, so they can't drift away from it.
+  where the pulse will be when they show (0.1 s later), so they can't drift away from it. The burst's particles go
+  off 0.1 s early, so they show with the flash.
 - **Camera shake:** the same `client/shake/CameraShake` as Stone Edge, scaled by Minecraft's Damage Tilt slider.
+  It starts exactly on the impact.
+- **Timing:** `client/clock/MoveClock`, the clock Cobblemon's animations use, as in Stone Edge. The pulse and the
+  two body tints keep it exactly.
 - **Pulse style** `assets/cobblemon_extra_move_animation/pulse_effects/darkpulse.json` holds every number the
   Java side uses. The generator writes it from the same timing constants as the action effect.
 - If the Java hook is missing, its call returns 0: the move keeps its animations and the user's particles,
@@ -112,12 +116,15 @@ a Steam Deck. About 220 to 250 small particles over the whole move.
   - `guard` = Cobblemon's generic dark impact;
   - `fade` = the soul speed enchantment.
 - Java, under `src/main/java/_1dknone/cobblemon_extra_move_animation/`:
-  - `pulse/PulseEffect.java`, `pulse/PulsePayload.java`, `pulse/PulseOutcome.java`;
+  - `pulse/PulseEffect.java`, `pulse/PulsePayload.java`;
+  - `battle/MoveOutcome.java` (hit, missed or blocked; X-Scissor uses it too);
   - registered in `ExtraMoveAnimations.java`.
 - Java, client, under `src/client/java/_1dknone/cobblemon_extra_move_animation/client/`:
   - `pulse/PulseClient.java`, `pulse/PulseSequence.java`, `pulse/PulseStage.java`, `pulse/PulseScene.java`,
     `pulse/PulseShapes.java`, `pulse/PulseStyle.java`;
   - `render/VertexGrid.java` (was `wave/WaveGrid.java`);
+  - `render/Body.java` and `style/StyleJson.java` (where a Pokemon stands; reading a style file; X-Scissor uses
+    them too);
   - registered in `ExtraMoveAnimationsClient.java`.
 
 The move appears in the "This mod / Cobblemon" settings screen by itself.
@@ -173,6 +180,13 @@ network codec, and a player outside any battle saw the pulse as well.
 Water too.
 
 No warnings from the mod in any of these logs.
+
+**Timing** (2026-12-17, Fabric singleplayer, Tyranitar against Blastoise): before this, the pulse ran up to a tick
+ahead of the animations, its particles showed a tick late and the shake came up to 0.1 s early.
+- A probe logged the pulse's clock against the user's animation on every frame (122 frames), and the two body
+  tints' clocks against theirs (91 and 118 frames): no difference.
+- In a 60 fps recording the flash and the shake start on the same frame, and no dark clump shows in the middle of
+  the burst.
 
 **Found and fixed during testing:**
 - a Wailord hid the whole burst inside its body: it now comes out at the front;

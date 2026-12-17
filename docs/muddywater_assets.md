@@ -55,6 +55,8 @@ arrows and the "accuracy fell" message come after the timeline, on top of the ha
   foes to nearby clients.
   - `client/wave/WaveSequence` rebuilds three sheets every frame from where the Pokémon stand: the pool,
     the crown and the wave/flood.
+  - It keeps the clock Cobblemon's animations use (`client/clock/MoveClock`), so it stays in step with them and
+    with the crest particles.
   - It uses only their positions and hitboxes, never bones, so it fits any model.
   - A short downward raycast puts the water on the ground (or water surface) under hovering Pokémon.
   - It is drawn with `RenderLayer.getEntityTranslucent` after entities. Minecraft sorts translucent
@@ -171,6 +173,10 @@ Debugging:
 - Critical hits and knockouts: no change to the animation.
 - No warnings or errors from the mod in any session log. The mesh and particles are gone by about 2.7 s;
   nothing is left in the world.
+
+**Timing** (2026-12-17, Fabric singleplayer, Tyranitar against Blastoise): the wave used to run up to a tick ahead
+of the animations. A probe logged its clock against the user's animation on every frame: no difference on any of
+90 frames.
 
 **Not tested:**
 - In-game on 1.8.x. Static checks only: every Cobblemon class, method and packet used has the same

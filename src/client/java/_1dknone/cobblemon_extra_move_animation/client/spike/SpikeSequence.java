@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.client.spike;
 
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import _1dknone.cobblemon_extra_move_animation.client.shake.CameraShake;
 import _1dknone.cobblemon_extra_move_animation.spike.SpikePayload;
 import com.cobblemon.mod.common.client.net.effect.SpawnSnowstormParticleHandler;
@@ -37,8 +38,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * One Stone Edge, from the moment its packet arrived. Time runs on client ticks plus the frame's partial
- * tick, the same clock as the move's animations, so the spikes reach the target on the frame it reacts.
+ * One Stone Edge, from the moment its packet arrived. Time runs on a {@link MoveClock}, the same clock as the
+ * move's animations, so the spikes reach the target on the frame it reacts.
  *
  * <ol>
  *   <li>Gathering: pebbles rise out of the ground round the user and hang there, trembling; when the
@@ -69,13 +70,14 @@ final class SpikeSequence {
     private static final float SCAR_FADE = 0.5F;
     /** Points round the ragged edge of a patch of torn ground. */
     private static final int SCAR_POINTS = 9;
-    private static final double SECONDS_PER_TICK = 0.05;
+    private static final double SECONDS_PER_TICK = MoveClock.SECONDS_PER_TICK;
 
     private final ClientLevel world;
     private final SpikeStyle style;
     private final boolean hit;
     private final RandomSource random;
     private final RandomSource effects = RandomSource.create();
+    private final MoveClock clock = new MoveClock();
     private final List<Spike> spikes = new ArrayList<>();
     private final List<Chunk> chunks = new ArrayList<>();
     private final List<Strike> strikes = new ArrayList<>();
@@ -88,7 +90,6 @@ final class SpikeSequence {
     private boolean rumbled;
     private boolean struck;
     private boolean released;
-    private int ticks;
 
     SpikeSequence(ClientLevel world, SpikeStyle style, SpikePayload payload) {
         this.world = world;
@@ -110,41 +111,65 @@ final class SpikeSequence {
         if (client.level != world) {
             return false;
         }
-        ticks++;
-        float t = (float) (ticks * SECONDS_PER_TICK);
-        if (!released && t >= style.release) {
+        clock.tick();
+        float t = (float) clock.now();
+        if (!released && clock.reached(style.release)) {
             released = true;
             for (Chunk chunk : chunks) {
                 chunk.release();
             }
         }
-        if (!rumbled && t >= style.erupt && targetCentre != null) {
+        double rumble = clock.until(style.erupt);
+        if (!rumbled && rumble >= 0 && targetCentre != null) {
             rumbled = true;
-            CameraShake.start(style.rumbleAmplitude, style.rumbleDuration, style.shakeFrequency * 1.4F, targetCentre,
+            CameraShake.start(rumble, style.rumbleAmplitude, style.rumbleDuration, style.shakeFrequency * 1.4F, targetCentre,
                     style.shakeFullRange, style.shakeMaxRange, random.nextFloat() * 6F);
         }
+        // What an event sets off shows up later the further it has to go: Cobblemon's particles most, Minecraft's
+        // less, the rocks drawn here at once. So each is set off that much early, and all of it shows on the moment.
         for (Spike spike : spikes) {
-            if (!spike.erupted && t >= spike.riseStart) {
-                spike.erupted = true;
-                erupt(client, spike);
+            if (!spike.eruptDust && clock.reached(spike.riseStart - MoveClock.SNOWSTORM)) {
+                spike.eruptDust = true;
+                eruptDust(client, spike);
             }
-            if (!spike.crumbled && t >= spike.crumbleStart) {
+            if (!spike.erupted && clock.reached(spike.riseStart - MoveClock.VANILLA)) {
+                spike.erupted = true;
+                eruptDebris(spike);
+            }
+            if (!spike.crumbleDust && clock.reached(spike.crumbleStart - MoveClock.SNOWSTORM)) {
+                spike.crumbleDust = true;
+                crumbleDust(client, spike);
+            }
+            if (!spike.crumbleDebris && clock.reached(spike.crumbleStart - MoveClock.VANILLA)) {
+                spike.crumbleDebris = true;
+                crumbleDebris(spike);
+            }
+            if (!spike.crumbled && clock.reached(spike.crumbleStart)) {
                 spike.crumbled = true;
-                crumble(client, spike);
+                crumble(spike);
             }
         }
-        if (!struck && t >= style.impact && targetCentre != null) {
+        double shake = clock.until(style.impact);
+        if (!struck && shake >= 0 && targetCentre != null) {
             struck = true;
             if (hit) {
-                CameraShake.start(style.shakeAmplitude, style.shakeDuration, style.shakeFrequency, targetCentre,
+                CameraShake.start(shake, style.shakeAmplitude, style.shakeDuration, style.shakeFrequency, targetCentre,
                         style.shakeFullRange, style.shakeMaxRange, random.nextFloat() * 6F);
             }
         }
-        for (Strike strike : strikes) {
-            if (!strike.done && t >= strike.arrive) {
-                strike.done = true;
-                if (hit) {
-                    strike(client, strike);
+        if (hit) {
+            for (Strike strike : strikes) {
+                if (!strike.burst && clock.reached(strike.arrive - MoveClock.SNOWSTORM)) {
+                    strike.burst = true;
+                    strikeBurst(client, strike);
+                }
+                if (!strike.debris && clock.reached(strike.arrive - MoveClock.VANILLA)) {
+                    strike.debris = true;
+                    strikeDebris(strike);
+                }
+                if (!strike.done && clock.reached(strike.arrive)) {
+                    strike.done = true;
+                    strikeChips(strike);
                 }
             }
         }
@@ -157,7 +182,7 @@ final class SpikeSequence {
     }
 
     void render(PoseStack matrices, MultiBufferSource consumers, Vec3 camera, float tickDelta) {
-        float t = (float) ((ticks + tickDelta) * SECONDS_PER_TICK);
+        float t = (float) clock.seconds(tickDelta);
         VertexConsumer buffer = consumers.getBuffer(RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS));
         PoseStack.Pose pose = matrices.last();
         Rock.Placement at = placement;
@@ -479,12 +504,17 @@ final class SpikeSequence {
     }
 
     // ================================================================= events
-    private void erupt(Minecraft client, Spike spike) {
-        Vec3 base = new Vec3(spike.x, spike.ground, spike.z);
+    /** The dust a spike throws up as it breaks out of the ground. */
+    private void eruptDust(Minecraft client, Spike spike) {
         ResourceLocation dust = spike.big ? style.particleEruptBig : style.particleErupt;
         if (dust != null) {
-            spawn(client, dust, base);
+            spawn(client, dust, new Vec3(spike.x, spike.ground, spike.z));
         }
+    }
+
+    /** Bits of rock and of the ground a spike breaks through. */
+    private void eruptDebris(Spike spike) {
+        Vec3 base = new Vec3(spike.x, spike.ground, spike.z);
         int debris = spike.big ? style.debrisEruptBig : style.debrisErupt;
         blockParticles(spike.stone.state, base, debris, spike.radius, spike.axisX * 0.6, 1.0, spike.axisZ * 0.6);
         if (spike.solidGround) {
@@ -494,14 +524,21 @@ final class SpikeSequence {
         }
     }
 
-    /** The spike breaks into chunks along its length, which tumble off it while it sinks into the ground. */
-    private void crumble(Minecraft client, Spike spike) {
-        Vec3 base = new Vec3(spike.x, spike.ground, spike.z);
+    /** Dust off a spike as it starts to crumble. */
+    private void crumbleDust(Minecraft client, Spike spike) {
         if (style.particleCrumble != null) {
-            spawn(client, style.particleCrumble, base);
+            spawn(client, style.particleCrumble, new Vec3(spike.x, spike.ground, spike.z));
         }
-        blockParticles(spike.stone.state, base.add(spike.axisX * spike.length * 0.3, spike.axisY * spike.length * 0.3, spike.axisZ * spike.length * 0.3),
-                style.debrisCrumble, spike.radius, 0, 0.6, 0);
+    }
+
+    /** Grit off a spike as it starts to crumble. */
+    private void crumbleDebris(Spike spike) {
+        blockParticles(spike.stone.state, new Vec3(spike.x + spike.axisX * spike.length * 0.3, spike.ground + spike.axisY * spike.length * 0.3,
+                spike.z + spike.axisZ * spike.length * 0.3), style.debrisCrumble, spike.radius, 0, 0.6, 0);
+    }
+
+    /** The spike breaks into chunks along its length, which tumble off it while it sinks into the ground. */
+    private void crumble(Spike spike) {
         int count = Math.min(style.maxChunks, Math.max(1, Math.round(style.chunksPerBlock * spike.length)));
         // out from the spike, away from the target
         double ox = spike.x - (targetCentre == null ? spike.x : targetCentre.x);
@@ -536,22 +573,33 @@ final class SpikeSequence {
     }
 
     /**
-     * A big spike hits: a burst where it goes into the target's body, and stone chips flying back off it.
-     * All of it starts at that point, not at the tip, which is out of sight inside the body.
+     * A big spike hits: a burst where it goes into the target's body, unless another one already went off right
+     * there. The burst and the grit and chips flying back off the spike (below) all start at that point, not at
+     * the tip, which is out of sight inside the body.
      */
-    private void strike(Minecraft client, Strike strike) {
-        Spike spike = strike.spike;
-        double hitX = spike.x + spike.axisX * strike.contact, hitY = spike.ground + spike.axisY * strike.contact, hitZ = spike.z + spike.axisZ * strike.contact;
-        Vec3 at = new Vec3(hitX, hitY, hitZ);
-        boolean crowded = false;
+    private void strikeBurst(Minecraft client, Strike strike) {
+        Vec3 at = strike.point();
         for (Vec3 burst : bursts) {
-            crowded |= burst.distanceToSqr(at) < style.burstSpacing * style.burstSpacing;
+            if (burst.distanceToSqr(at) < style.burstSpacing * style.burstSpacing) {
+                return;
+            }
         }
-        if (!crowded) {
-            bursts.add(at);
-            burst(client, at);
-        }
-        // the rock itself always breaks: chunks off the tip and grit, sized by the spike
+        bursts.add(at);
+        burst(client, at);
+    }
+
+    /** Grit off the spike: the rock itself always breaks. */
+    private void strikeDebris(Strike strike) {
+        Spike spike = strike.spike;
+        int debris = strikes.isEmpty() ? 0 : Math.max(1, style.debrisImpact / strikes.size());
+        blockParticles(spike.stone.state, strike.point(), debris, 0.15, -spike.axisX, 0.8, -spike.axisZ);
+    }
+
+    /** Stone chips off the spike, sized by it. */
+    private void strikeChips(Strike strike) {
+        Spike spike = strike.spike;
+        Vec3 at = strike.point();
+        double hitX = at.x, hitY = at.y, hitZ = at.z;
         int count = style.tipChips + (strikes.isEmpty() ? 0 : style.impactChunks / strikes.size());
         for (int c = 0; c < count; c++) {
             float size = clamp(spike.radius * (0.45F + 0.5F * random.nextFloat()), 0.05F, 0.22F);
@@ -567,8 +615,6 @@ final class SpikeSequence {
             chunk.restFor = style.chunkRest * (0.6F + 0.8F * random.nextFloat());
             chunks.add(chunk);
         }
-        int debris = strikes.isEmpty() ? 0 : Math.max(1, style.debrisImpact / strikes.size());
-        blockParticles(spike.stone.state, at, debris, 0.15, -spike.axisX, 0.8, -spike.axisZ);
     }
 
     /** A strike's chips, dust and flash at its burst point. */
@@ -777,7 +823,11 @@ final class SpikeSequence {
         float crumbleStart;
         double order;
         int light;
+        // what of its eruption and crumbling has been set off (see tick)
+        boolean eruptDust;
         boolean erupted;
+        boolean crumbleDust;
+        boolean crumbleDebris;
         boolean crumbled;
         Scar scar;
 
@@ -845,12 +895,20 @@ final class SpikeSequence {
         final float arrive;
         /** How far along the spike, from its foot, its burst goes off (just outside the target's body). */
         final float contact;
+        // what of it has been set off (see tick)
+        boolean burst;
+        boolean debris;
         boolean done;
 
         Strike(Spike spike, float arrive, float contact) {
             this.spike = spike;
             this.arrive = arrive;
             this.contact = contact;
+        }
+
+        /** Where its burst goes off. */
+        Vec3 point() {
+            return new Vec3(spike.x + spike.axisX * contact, spike.ground + spike.axisY * contact, spike.z + spike.axisZ * contact);
         }
     }
 

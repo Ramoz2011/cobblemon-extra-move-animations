@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.client.tint;
 
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import _1dknone.cobblemon_extra_move_animation.client.render.ModelOverlay;
 import _1dknone.cobblemon_extra_move_animation.tint.ModelTintPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,8 +19,8 @@ import java.util.List;
 
 /**
  * Client half of the model tint: keeps the tints in progress and draws each one as a coloured shell of
- * the Pokemon's own model after the world's entities. Time runs on client ticks plus the frame's partial
- * tick, like the move animations the tint plays alongside.
+ * the Pokemon's own model after the world's entities. Time runs on a {@link MoveClock}, like the move
+ * animations the tint plays alongside.
  *
  * <p>If drawing ever fails (Cobblemon's model classes aren't a stable API), tints switch off for the
  * session and moves keep their particles and animations.
@@ -52,7 +53,10 @@ public final class ModelTintClient {
         if (TINTS.isEmpty() || client.isPaused()) {
             return;
         }
-        TINTS.removeIf(tint -> client.level != tint.world || ++tint.ticks / 20F > tint.payload.end());
+        TINTS.removeIf(tint -> {
+            tint.clock.tick();
+            return client.level != tint.world || tint.clock.now() > tint.payload.end();
+        });
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource consumers, Vec3 camera, float tickDelta) {
@@ -61,7 +65,7 @@ public final class ModelTintClient {
         }
         try {
             for (Tint tint : TINTS) {
-                float strength = tint.strength((tint.ticks + tickDelta) / 20F);
+                float strength = tint.strength((float) tint.clock.seconds(tickDelta));
                 Entity entity = tint.world.getEntity(tint.payload.entityId());
                 if (strength <= 0 || entity == null || entity.isInvisible()) {
                     continue;
@@ -83,7 +87,7 @@ public final class ModelTintClient {
     private static final class Tint {
         final ClientLevel world;
         final ModelTintPayload payload;
-        int ticks;
+        final MoveClock clock = new MoveClock();
 
         Tint(ClientLevel world, ModelTintPayload payload) {
             this.world = world;

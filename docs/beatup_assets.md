@@ -86,13 +86,15 @@ past the target's flank, then dissolves; no impact, no flinch. On a real miss th
   species + aspects per strike) to players within 200 blocks who have the mod. The user's own entry
   uses its displayed species, so an Illusion keeps its disguise.
 - **Client** (`client/beatup/`): `BeatUpClient` keeps the moves in progress, ticks them and draws
-  them after the world's entities; `BeatUpSequence` is one use (timed on client ticks plus partial
-  ticks, like the animations it plays beside); `Afterimage` draws one teammate with Cobblemon's own
+  them after the world's entities; `BeatUpSequence` is one use (on `client/clock/MoveClock`, the
+  clock of the animations it plays beside); `Afterimage` draws one teammate with Cobblemon's own
   model classes — the poser and texture for its species and aspects, a `FloatingState` for its pose
   and animations, the transforms `LivingEntityRenderer` gives a Pokémon, a translucent render layer
   tinted dark purple, full-bright; `TargetFlash` draws the target's current pose again a hair
   larger in near-black for the per-hit flash. Trail, summon and dissolve effects are this mod's own
   Snowstorm particles, spawned at world positions through Cobblemon's `SpawnSnowstormParticleHandler`.
+  The summon and the dissolve go off 0.1 s early (`MoveClock.SNOWSTORM`), because an effect spawned from
+  Java shows 0.1 s later; the dash sound stays on its moment.
 - **Any species:** the afterimage's size is its form's hitbox times its base scale, fitted into
   0.7–2.2 blocks (tiny Pokémon grow at most ×1.8). It stops just touching the target
   (`target radius + 0.9 × its radius + 0.05`) and lunges `0.15 + 0.2 × radius` into it. Anything that
@@ -196,5 +198,9 @@ behind the user (the normal battle camera) and from the side:
 
 - Cobblemon 1.8.2 (the 1.7.3-built mod, dev world backed up first): the 1.8 MoLang hook registers,
   "Hit 6 times!" with all six afterimages and the hit effects, no warnings after the flash fix above.
+
+- Timing (2026-12-17, Fabric, Tyranitar against Blastoise): the afterimages used to run up to a tick
+  ahead of the animations. A probe logged their clock against the user's animation on every frame:
+  no difference on any of 70 frames.
 
 Not tested in-game: an NPC trainer using Beat Up (same code path as a player's side).

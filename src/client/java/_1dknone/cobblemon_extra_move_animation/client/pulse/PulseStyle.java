@@ -1,12 +1,18 @@
 package _1dknone.cobblemon_extra_move_animation.client.pulse;
 
-import com.google.gson.JsonElement;
+import _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.Size;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-import java.util.ArrayList;
 import java.util.List;
+
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.locations;
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.number;
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.numbers;
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.object;
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.size;
+import static _1dknone.cobblemon_extra_move_animation.client.style.StyleJson.string;
 
 /**
  * The numbers behind one pulse: when each part happens, how big the sphere and its burst get, how hard the
@@ -18,13 +24,6 @@ import java.util.List;
  * <p>All times are seconds from the start of the move unless said otherwise, sizes are blocks.
  */
 final class PulseStyle {
-    /** A size that follows a Pokemon's own: {@code scale * size + add}, kept within min..max. */
-    record Size(float scale, float add, float min, float max) {
-        float of(float size) {
-            return Mth.clamp(scale * size + add, min, max);
-        }
-    }
-
     /** The sheet everything wears; its strips are laid out as in {@link PulseShapes.Strip}. */
     final ResourceLocation texture;
 
@@ -212,65 +211,5 @@ final class PulseStyle {
 
     static PulseStyle parse(JsonObject json) {
         return new PulseStyle(json);
-    }
-
-    /** A list of effect ids (or just one). */
-    private static List<ResourceLocation> locations(JsonObject json, String key) {
-        JsonElement element = json.get(key);
-        List<ResourceLocation> list = new ArrayList<>();
-        if (element != null && element.isJsonArray()) {
-            for (JsonElement entry : element.getAsJsonArray()) {
-                add(list, entry);
-            }
-        } else if (element != null) {
-            add(list, element);
-        }
-        return List.copyOf(list);
-    }
-
-    private static void add(List<ResourceLocation> list, JsonElement entry) {
-        ResourceLocation id = entry.isJsonPrimitive() ? ResourceLocation.tryParse(entry.getAsString()) : null;
-        if (id != null && !id.getPath().isEmpty()) {
-            list.add(id);
-        }
-    }
-
-    private static JsonObject object(JsonObject json, String key) {
-        JsonElement element = json.get(key);
-        return element != null && element.isJsonObject() ? element.getAsJsonObject() : new JsonObject();
-    }
-
-    private static float number(JsonObject json, String key, float fallback) {
-        JsonElement element = json.get(key);
-        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber() ? element.getAsFloat() : fallback;
-    }
-
-    private static float[] numbers(JsonObject json, String key, float[] fallback) {
-        JsonElement element = json.get(key);
-        if (element == null || !element.isJsonArray()) {
-            return fallback;
-        }
-        List<Float> list = new ArrayList<>();
-        for (JsonElement entry : element.getAsJsonArray()) {
-            if (entry.isJsonPrimitive() && entry.getAsJsonPrimitive().isNumber()) {
-                list.add(entry.getAsFloat());
-            }
-        }
-        float[] values = new float[list.size()];
-        for (int i = 0; i < values.length; i++) {
-            values[i] = list.get(i);
-        }
-        return values;
-    }
-
-    private static String string(JsonObject json, String key, String fallback) {
-        JsonElement element = json.get(key);
-        return element != null && element.isJsonPrimitive() ? element.getAsString() : fallback;
-    }
-
-    private static Size size(JsonObject json, Size fallback) {
-        float min = number(json, "min", fallback.min());
-        return new Size(number(json, "scale", fallback.scale()), number(json, "add", fallback.add()),
-                min, Math.max(min, number(json, "max", fallback.max())));
     }
 }

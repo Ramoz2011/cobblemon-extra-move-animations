@@ -1241,5 +1241,228 @@
         "pitch": 0.65
       }
     ]
+  },
+  "move.xscissor.ready": {
+    "sounds": [
+      {
+        "name": "minecraft:item/axe/scrape1",
+        "volume": 1.0,
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:item/axe/scrape2",
+        "volume": 1.0,
+        "pitch": 1.45
+      },
+      {
+        "name": "minecraft:item/axe/scrape3",
+        "volume": 1.0,
+        "pitch": 1.45
+      }
+    ]
+  },
+  "move.xscissor.dash": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "volume": 0.7,
+        "pitch": 0.95
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "volume": 0.7,
+        "pitch": 0.95
+      }
+    ]
+  },
+  "move.xscissor.slash1": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/aerialace/aerialace_actor_2",
+        "volume": 0.9,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "move.xscissor.slash2": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/aerialace/aerialace_actor_2",
+        "volume": 1.0,
+        "pitch": 1.38
+      }
+    ]
+  },
+  "move.xscissor.edge1": {
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "volume": 0.7,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "volume": 0.7,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "volume": 0.7,
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "volume": 0.7,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "move.xscissor.edge2": {
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "volume": 0.8,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep2",
+        "volume": 0.8,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep3",
+        "volume": 0.8,
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep6",
+        "volume": 0.8,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "move.xscissor.cross": {
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/crit1",
+        "volume": 0.45,
+        "pitch": 1.65
+      },
+      {
+        "name": "minecraft:entity/player/attack/crit2",
+        "volume": 0.45,
+        "pitch": 1.65
+      },
+      {
+        "name": "minecraft:entity/player/attack/crit3",
+        "volume": 0.45,
+        "pitch": 1.65
+      }
+    ]
+  },
+  "move.xscissor.burst": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/aerialace/aerialace_target",
+        "volume": 1.0,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "move.xscissor.impact": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/bodyslam/bodyslam_target",
+        "volume": 0.7,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "move.xscissor.break": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst_cluster/break1",
+        "volume": 0.9,
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break2",
+        "volume": 0.9,
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break3",
+        "volume": 0.9,
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break4",
+        "volume": 0.9,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "move.xscissor.guard": {
+    "sounds": [
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_1",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_2",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_3",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_4",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_5",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_6",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_7",
+        "volume": 0.55,
+        "pitch": 1.2
+      },
+      {
+        "name": "cobblemon:move/impact_generic/impact_generic_bug_8",
+        "volume": 0.55,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "move.xscissor.dodge": {
+    "sounds": [
+      {
+        "name": "minecraft:entity/player/attack/sweep4",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep5",
+        "volume": 0.5,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep7",
+        "volume": 0.5,
+        "pitch": 0.8
+      }
+    ]
   }
 }

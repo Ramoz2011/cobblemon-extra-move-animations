@@ -2,13 +2,16 @@ package _1dknone.cobblemon_extra_move_animation.client;
 
 import _1dknone.cobblemon_extra_move_animation.beatup.BeatUpPayload;
 import _1dknone.cobblemon_extra_move_animation.client.beatup.BeatUpClient;
+import _1dknone.cobblemon_extra_move_animation.client.clock.MoveClock;
 import _1dknone.cobblemon_extra_move_animation.client.pulse.PulseClient;
 import _1dknone.cobblemon_extra_move_animation.client.shake.CameraShake;
+import _1dknone.cobblemon_extra_move_animation.client.slash.SlashClient;
 import _1dknone.cobblemon_extra_move_animation.client.spike.SpikeClient;
 import _1dknone.cobblemon_extra_move_animation.client.tint.ModelTintClient;
 import _1dknone.cobblemon_extra_move_animation.client.toggle.MoveTogglesClient;
 import _1dknone.cobblemon_extra_move_animation.client.wave.WaveClient;
 import _1dknone.cobblemon_extra_move_animation.pulse.PulsePayload;
+import _1dknone.cobblemon_extra_move_animation.slash.SlashPayload;
 import _1dknone.cobblemon_extra_move_animation.spike.SpikePayload;
 import _1dknone.cobblemon_extra_move_animation.tint.ModelTintPayload;
 import _1dknone.cobblemon_extra_move_animation.toggle.MoveChoicesPayload;
@@ -44,6 +47,8 @@ public final class ExtraMoveAnimationsClient {
             SpikeClient.start(client, spikes);
         } else if (payload instanceof PulsePayload pulse) {
             PulseClient.start(client, pulse);
+        } else if (payload instanceof SlashPayload slash) {
+            SlashClient.start(client, slash);
         }
     }
 
@@ -54,16 +59,19 @@ public final class ExtraMoveAnimationsClient {
         WaveClient.tick(client);
         SpikeClient.tick(client);
         PulseClient.tick(client);
+        SlashClient.tick(client);
         CameraShake.tick(client);
     }
 
     /** Run once the world's entities are drawn, in the same frame. */
     public static void renderAfterEntities(PoseStack poseStack, MultiBufferSource consumers, Vec3 camera, float tickDelta) {
+        MoveClock.frame(tickDelta);
         BeatUpClient.render(poseStack, consumers, camera, tickDelta);
         ModelTintClient.render(poseStack, consumers, camera, tickDelta);
         WaveClient.render(poseStack, consumers, camera, tickDelta);
         SpikeClient.render(poseStack, consumers, camera, tickDelta);
         PulseClient.render(poseStack, consumers, camera, tickDelta);
+        SlashClient.render(poseStack, consumers, camera, tickDelta);
     }
 
     /** Run when the player leaves a world or server. */
@@ -74,6 +82,7 @@ public final class ExtraMoveAnimationsClient {
         WaveClient.clear();
         SpikeClient.clear();
         PulseClient.clear();
+        SlashClient.clear();
         CameraShake.clear();
     }
 
@@ -90,12 +99,13 @@ public final class ExtraMoveAnimationsClient {
         return CameraShake.angles(partialTick);
     }
 
-    /** Loads the client resources the mod reads itself (the wave, spike and pulse styles), for the loader to add to resource reloads. */
+    /** Loads the client resources the mod reads itself (the wave, spike, pulse and slash styles), for the loader to add to resource reloads. */
     public static ResourceManagerReloadListener resourceListener() {
         return manager -> {
             WaveClient.loadStyles(manager);
             SpikeClient.loadStyles(manager);
             PulseClient.loadStyles(manager);
+            SlashClient.loadStyles(manager);
         };
     }
 }

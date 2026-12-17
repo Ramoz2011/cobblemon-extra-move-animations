@@ -1,5 +1,6 @@
 package _1dknone.cobblemon_extra_move_animation.pulse;
 
+import _1dknone.cobblemon_extra_move_animation.battle.MoveOutcome;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
  * @param outcome  whether the battle says it hurt the target, missed it or was blocked
  * @param seed     lays out the strands, rings and shards the same way on every client
  */
-public record PulsePayload(ResourceLocation style, int userId, int targetId, PulseOutcome outcome, int seed) implements CustomPacketPayload {
+public record PulsePayload(ResourceLocation style, int userId, int targetId, MoveOutcome outcome, int seed) implements CustomPacketPayload {
 
     public static final Type<PulsePayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("cobblemon_extra_move_animation", "pulse"));
 
@@ -26,7 +27,7 @@ public record PulsePayload(ResourceLocation style, int userId, int targetId, Pul
             ResourceLocation.STREAM_CODEC, PulsePayload::style,
             ByteBufCodecs.VAR_INT, PulsePayload::userId,
             ByteBufCodecs.VAR_INT, PulsePayload::targetId,
-            PulseOutcome.STREAM_CODEC, PulsePayload::outcome,
+            MoveOutcome.STREAM_CODEC, PulsePayload::outcome,
             ByteBufCodecs.INT, PulsePayload::seed,
             PulsePayload::new
     );

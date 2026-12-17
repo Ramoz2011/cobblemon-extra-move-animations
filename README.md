@@ -2,7 +2,7 @@
 
 A mod for [Fabric](https://fabricmc.net/) and [NeoForge](https://neoforged.net/)
 that adds custom battle animations, particle effects, and sound design to
-[Cobblemon](https://cobblemon.com/) for twenty moves the base mod doesn't
+[Cobblemon](https://cobblemon.com/) for twenty-three moves the base mod doesn't
 animate yet.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
@@ -58,6 +58,9 @@ shows its choices. Server owners set them in the server's
 | **Bitter Blade** | Fire | Blue ghost flames engulf the user as its blades glow hot pink, it spins into a slash that cuts the target in white light, and a mint-green orb of drained energy flies back to heal it. |
 | **Muddy Water** | Water | A crown of muddy water rises around the user and rolls out as a wave that crashes over every foe; a murky haze clings to a foe only when its accuracy really falls. |
 | **Moonlight** | Fairy | A full moon rises above the user and pours a column of moonlight onto it, shining brighter in harsh sunlight and softer in bad weather, before a mint heal burst restores its HP. |
+| **Stone Edge** | Rock | Jagged stone spikes, real 3D rocks in the textures of Minecraft's own stone, burst out of the ground round the target, the biggest thrust in at it and the camera shakes, before everything crumbles back into the earth. |
+| **Dark Pulse** | Dark | The user gathers dark energy into a churning black sphere and hurls it at the target, where it bursts into black and violet shockwaves; thick, warped black rings with torn violet edges close in on the user, trail the sphere and run out of the burst. |
+| **X-Scissor** | Bug | The user rushes in and cuts twice with blades of green energy that cross in a giant X on the target; the X bursts with a jolt of the camera, cools from white to emerald and breaks into splinters. A target that dodges leaps aside before the cuts. |
 
 ## How it works
 
@@ -89,6 +92,11 @@ amount of client-side rendering in Java:
   white-blue light.
 - **Muddy Water** draws its wave as a 3D sheet of water that rises around
   the user and rolls out over every foe.
+- **Stone Edge** raises real 3D rocks in the textures of Minecraft's own
+  stone blocks, **Dark Pulse** draws its black sphere and warped rings, and
+  **X-Scissor** draws its two blades and the X they leave. All three shake the
+  camera on impact, as far as Minecraft's Damage Tilt setting allows (set it
+  to 0 and there is no shake).
 
 The move's normal action-effect timeline calls a MoLang function, and the
 server then tells nearby clients what to draw with a small custom packet.
@@ -105,10 +113,13 @@ Cobblemon's for each move (see above). Once Cobblemon has loaded its action
 effects, it puts the chosen version of each move in place, and it adds the
 button that opens the choice to Cobblemon's settings screen.
 
-There are still no mixins and no changes to battle logic: damage, accuracy
-and hit counts all stay Cobblemon's. If a future Cobblemon update breaks the
-Java side, only those extras and the choice switch off, and every move keeps
-this mod's particle animation.
+There are no changes to battle logic: damage, accuracy and hit counts all
+stay Cobblemon's. The only mixin is a small one on Fabric's camera for the
+shake (NeoForge has an event for it), and it touches nothing of Cobblemon's.
+If a future Cobblemon update breaks the Java side, only those extras and the
+choice switch off. Every move still plays this mod's particles, poses and
+sounds, though Stone Edge, Dark Pulse and X-Scissor lose their rocks, sphere
+and blades.
 
 The Fabric and NeoForge versions are built from the same code and the same
 animation files. Only a thin layer that hooks into each loader's events

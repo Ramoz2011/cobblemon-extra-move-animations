@@ -10,6 +10,14 @@ animate yet.
 ![Fabric](https://img.shields.io/badge/modloader-Fabric-dbb69d.svg)
 ![NeoForge](https://img.shields.io/badge/modloader-NeoForge-e68c37.svg)
 
+> **Heads up:** I'm taking a break, so the next update won't come out for a
+> while.
+>
+> **Question for you:** should I remake one of the move animations? If so,
+> which one? Let me know in the comments on
+> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cobblemon-extra-move-animations)
+> or in an [issue](https://github.com/Ramoz2011/cobblemon-extra-move-animations/issues).
+
 ## This mod's animation or Cobblemon's
 
 Each move can play either this mod's animation or Cobblemon's. Cobblemon 1.8
